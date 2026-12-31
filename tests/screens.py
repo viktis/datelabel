@@ -49,7 +49,7 @@ with sync_playwright() as pw:
         page.locator('#days button').last.tap()
         expect(page.locator('#when')).to_have_value('2026-12-29T03:49:12')
         expect(page.locator('#days button').last).to_have_attribute('aria-pressed', 'true')
-        page.locator('#when').fill('2026-12-20T12:30:00')
+        page.locator('#when').fill('2026-12-20T12:30')
         expect(page.locator('#days [aria-pressed=true]')).to_have_count(0)
         page.locator('#days button').first.tap()
         expect(page.locator('#days button').first).to_have_attribute('aria-pressed', 'true')
