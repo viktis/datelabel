@@ -54,7 +54,8 @@ nav{display:flex;gap:0;margin-left:auto}nav button{border:0;background:none;padd
 .holdHint{display:block;font-size:13px;font-weight:500;line-height:1.35;letter-spacing:normal;margin-top:5px;text-align:left;max-width:min(22ch,42vw)}
 @media(max-height:560px){.holdHint{font-size:12px;margin-top:1px}.quick{gap:4px}}
 #details{padding:0;overflow:hidden;--pad:clamp(14px,4vw,24px)}
-#batch{display:flex;flex-direction:column;max-height:calc(92dvh - 2px)}
+#details{inset-block:var(--view-top,0px) var(--view-bottom,0px);--limit:min(92dvh, var(--view-height,100dvh));max-height:var(--limit)}
+#batch{display:flex;flex-direction:column;max-height:calc(var(--limit) - 2px)}
 #batch>.row,.batchFoot{flex:none;padding:8px var(--pad);margin:0}
 #batch>.row{border-bottom:1px solid var(--line)}
 #dismiss{min-height:44px;color:var(--accent)}
@@ -413,6 +414,25 @@ $('probe').onclick=async()=>{
  }catch(e){result.textContent=message(e)}finally{$('probe').disabled=false}
 };
 const details=$('details');
+// Mobile keyboards may shrink only the visual viewport, leaving dvh unchanged.
+function fitDetails(){
+ const view=window.visualViewport;
+ if(!details.open||!view)return;
+ const top=view.scale===1?view.offsetTop:0;
+ const height=view.scale===1?view.height:innerHeight;
+ details.style.setProperty('--view-top',top+'px');
+ details.style.setProperty('--view-height',height+'px');
+ details.style.setProperty('--view-bottom',Math.max(0,innerHeight-height-top)+'px');
+ const field=document.activeElement,body=$('batchBody');
+ if(!body.contains(field)||!field.matches('input'))return;
+ const box=body.getBoundingClientRect(),rect=field.getBoundingClientRect();
+ const gap=Math.min(12,Math.max(0,(box.height-rect.height)/2));
+ if(rect.top<box.top+gap)body.scrollTop+=rect.top-box.top-gap;
+ else if(rect.bottom>box.bottom-gap)body.scrollTop+=rect.bottom-box.bottom+gap;
+}
+window.visualViewport?.addEventListener('resize',fitDetails);
+window.visualViewport?.addEventListener('scroll',fitDetails);
+details.addEventListener('focusin',()=>requestAnimationFrame(fitDetails));
 function batchText(){
  const d=new Date($('when').value),hours=Number($('hours').value);
  if(!Number.isFinite(d.getTime()))return '';
@@ -491,7 +511,7 @@ $('plus').onclick=()=>{$('batchCount').stepUp();updateBatch()};
 function optionsFor(b){
  if(b.disabled||details.open||submitting)return;
  $('batch').reset();$('actionTitle').textContent=b.dataset.text;
- chooseDay(0);details.showModal();$('batchBody').scrollTop=0;$('dismiss').focus();
+ chooseDay(0);details.showModal();fitDetails();$('batchBody').scrollTop=0;$('dismiss').focus();
 }
 $('batch').oninput=updateBatch;
 $('dismiss').onclick=()=>details.close();

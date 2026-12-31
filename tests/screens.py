@@ -67,6 +67,24 @@ with sync_playwright() as pw:
             page.locator('#batchBody').evaluate('(el, end) => el.scrollTop = end ? el.scrollHeight : 0', end)
             for selector in ('#dismiss', '#submitBatch'):
                 expect(page.locator(selector)).to_be_in_viewport(ratio=1)
+        # Simulate an overlay keyboard without resizing the layout viewport.
+        page.locator('#dish').focus()
+        page.evaluate("""() => {
+            Object.defineProperty(visualViewport, 'height', {value: 390, configurable: true});
+            visualViewport.dispatchEvent(new Event('resize'));
+        }""")
+        for field in ('#dish', '#batchCount', '#hours'):
+            page.locator(field).focus()
+            page.wait_for_function("""selector => {
+                const rect = id => document.querySelector(id).getBoundingClientRect();
+                return rect('#dismiss').top >= 0 && rect('#submitBatch').bottom <= 390 &&
+                    rect(selector).top >= rect('#batchBody').top &&
+                    rect(selector).bottom <= rect('#batchBody').bottom;
+            }""", arg=field)
+        page.evaluate("""() => {
+            delete visualViewport.height;
+            visualViewport.dispatchEvent(new Event('resize'));
+        }""")
         page.locator('#submitBatch').tap()
         expect(page.locator('#details')).not_to_be_visible()
         page.locator('#down').tap()
