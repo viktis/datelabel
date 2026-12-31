@@ -16,8 +16,8 @@ Print a kitchen label from your phone with one tap. **Prepared** and **Opened** 
 
 <!-- mobile:start -->
 <p align="center">
-  <img src="docs/images/en-quick.png?v=2a3c9d0c11ef" width="42%" alt="One-tap printing">
-  <img src="docs/images/en-editor.png?v=93c11ce24690" width="42%" alt="Custom label with preview">
+  <img src="docs/images/en-quick.png?v=3371c0b50005" width="42%" alt="One-tap printing">
+  <img src="docs/images/en-editor.png?v=2f3ac5d3bd6b" width="42%" alt="Custom label with preview">
 </p>
 <!-- mobile:end -->
 
