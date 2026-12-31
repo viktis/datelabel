@@ -12,6 +12,10 @@
 Print a kitchen label from your phone with one tap. **Prepared** and **Opened** use your device's date and time. Swipe to the second screen for free text, a PNG preview and five recent custom labels. No cloud account, separate print server or CUPS required.
 
 <!-- mobile:start -->
+<p align="center">
+  <img src="docs/images/en-quick.png" width="42%" alt="One-tap printing">
+  <img src="docs/images/en-editor.png" width="42%" alt="Custom label with preview">
+</p>
 <!-- mobile:end -->
 
 ## From the printer to the fridge
