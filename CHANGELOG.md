@@ -1,6 +1,8 @@
 # Changes / Изменения
 
-## 1.2.0 — Unreleased / В разработке
+## 1.2.0-beta.1 — Preview / Предварительная версия
+
+- Date and shelf-life shortcuts, copy stepper and PNG previews. Set `PREVIEW_ONLY=1` to disable printing, status and profile writes. / Быстрый выбор даты и срока, кнопки количества копий и PNG-предпросмотр. `PREVIEW_ONLY=1` отключает печать, запрос статуса и запись профиля.
 
 - Home screen installation, hold for label options and on-demand printer status. / Установка на домашний экран, параметры этикетки по удержанию и запрос статуса принтера.
 

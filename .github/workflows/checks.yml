@@ -95,7 +95,7 @@ jobs:
           import os, re, hashlib
           from pathlib import Path
           tag = os.environ['GITHUB_REF_NAME']
-          if not re.fullmatch(r'v\d+\.\d+\.\d+', tag):
+          if not re.fullmatch(r'v\d+\.\d+\.\d+(?:-beta\.\d+)?', tag):
               raise SystemExit('Expected vMAJOR.MINOR.PATCH')
           version = tag[1:]
           base = Path('dist') / f'datelabel-{version}-source'
@@ -113,6 +113,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --verify-tag \
+          flags=()
+          if [[ $GITHUB_REF_NAME == *-beta.* ]]; then flags+=(--prerelease --latest=false); fi
+          gh release create "${flags[@]}" "$GITHUB_REF_NAME" --verify-tag \
             --title "DateLabel ${GITHUB_REF_NAME#v}" --notes-file dist/notes.md \
             dist/*-source.zip dist/*-source.zip.sha256

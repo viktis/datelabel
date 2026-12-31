@@ -66,7 +66,7 @@ def check():
                     continue
                 if str((path.parent / target).resolve().relative_to(ROOT)) not in PUBLIC:
                     raise SystemExit(f'{name}: unpublished link {link}')
-    version = re.search(rb'FastAPI\(.*?version="([0-9.]+)"', files['app.py'])[1].decode()
+    version = re.search(rb'FastAPI\(.*?version="([0-9.]+(?:-beta\.[0-9]+)?)"', files['app.py'])[1].decode()
     if f'## {version} '.encode() not in files['CHANGELOG.md']:
         raise SystemExit('Version missing from changelog')
     print(f'DateLabel {version}: {len(files)} source files checked')

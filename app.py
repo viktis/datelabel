@@ -35,7 +35,8 @@ def printer_ip(host):
     return str(ip)
 
 
-app = FastAPI(title="DateLabel", version="1.2.0", docs_url=None, redoc_url=None)
+PREVIEW_ONLY = os.getenv('PREVIEW_ONLY') == '1'
+app = FastAPI(title="DateLabel", version="1.2.0-beta.1", docs_url=None, redoc_url=None)
 printer = asyncio.Lock()
 
 
@@ -67,6 +68,8 @@ async def get_profile():
 
 @app.put('/api/v1/settings')
 async def save_profile(value: PrinterProfile):
+    if PREVIEW_ONLY:
+        raise HTTPException(403, 'Preview only')
     global profile
     if 'host' not in value.model_fields_set:
         value.host = profile.host
@@ -149,6 +152,8 @@ def probe(host):
 
 @app.post('/api/v1/printer/status')
 async def printer_status():
+    if PREVIEW_ONLY:
+        raise HTTPException(403, 'Preview only')
     host = profile.host
     if not host:
         return {'status': 'unconfigured'}
@@ -175,6 +180,9 @@ def brand_icon():
 
 @app.get('/')
 def index():
+    if PREVIEW_ONLY:
+        html = Path('index.html').read_text().replace('data-preview-only="0"', 'data-preview-only="1"')
+        return Response(html, media_type='text/html', headers={'Cache-Control': 'no-store'})
     return FileResponse('index.html')
 
 
@@ -187,6 +195,8 @@ def preview(job: Job):
 
 @app.post('/api/v1/text/print')
 async def print_label(job: Job):
+    if PREVIEW_ONLY:
+        raise HTTPException(403, 'Preview only')
     options = profile
     if not options.host:
         raise HTTPException(503, 'Принтер не настроен')
