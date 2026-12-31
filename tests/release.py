@@ -21,6 +21,12 @@ tests/check.sh tests/screens.py tests/smoke.py tests/release.py
 SCREENS = [f'docs/images/{lang}-{view}.png' for lang in ('en', 'ru') for view in ('quick', 'editor')]
 
 
+def screenshot_url(lang, view):
+    name = f"docs/images/{lang}-{view}.png"
+    digest = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:12]
+    return f"{name}?v={digest}"
+
+
 def refresh():
     for name in SCREENS:
         data = (ROOT / 'dist/screens' / Path(name).name).read_bytes()
@@ -36,8 +42,8 @@ def refresh():
         before, rest = path.read_text().split(start)
         _, after = rest.split(end)
         block = f'''<p align="center">
-  <img src="docs/images/{lang}-quick.png" width="42%" alt="{quick}">
-  <img src="docs/images/{lang}-editor.png" width="42%" alt="{editor}">
+  <img src="{screenshot_url(lang, 'quick')}" width="42%" alt="{quick}">
+  <img src="{screenshot_url(lang, 'editor')}" width="42%" alt="{editor}">
 </p>'''
         path.write_text(before + start + chr(10) + block + chr(10) + end + after)
 
@@ -55,7 +61,7 @@ def check():
             links = re.findall(r'\]\(([^)]+)\)', files[name].decode())
             links += re.findall(r'<img [^>]*src="([^"]+)"', files[name].decode())
             for link in links:
-                target = link.split('#')[0]
+                target = link.split('#')[0].split('?')[0]
                 if not target or target.startswith(('https://', 'http://')):
                     continue
                 if str((path.parent / target).resolve().relative_to(ROOT)) not in PUBLIC:

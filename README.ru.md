@@ -16,8 +16,8 @@
 
 <!-- mobile:start -->
 <p align="center">
-  <img src="docs/images/ru-quick.png" width="42%" alt="Печать в одно нажатие">
-  <img src="docs/images/ru-editor.png" width="42%" alt="Своя этикетка с предпросмотром">
+  <img src="docs/images/ru-quick.png?v=448fe6255291" width="42%" alt="Печать в одно нажатие">
+  <img src="docs/images/ru-editor.png?v=b707b3e0c8b0" width="42%" alt="Своя этикетка с предпросмотром">
 </p>
 <!-- mobile:end -->
 
