@@ -68,3 +68,16 @@ curl -fsS -X PUT http://127.0.0.1:8080/api/v1/settings \
   -H 'Content-Type: application/json' \
   --data-binary @profile-backup.json -o /dev/null
 ```
+
+## USB (experimental Linux usblp / экспериментально)
+
+Map one dedicated printer only. Verify model and device after reconnecting; do not share with CUPS. Set LP_GID to the numeric group from `stat -c %g /dev/usb/lp0`. Merge under the service and recreate. Select USB and the exact model. No status or network fallback. Check output before retrying a failed transfer. PT-2430PC is not a supported profile.
+
+Пробросьте один выделенный принтер без CUPS. После переподключения сверяйте модель и устройство. В LP_GID укажите номер группы из `stat -c %g /dev/usb/lp0`. Добавьте в сервис Compose, пересоздайте контейнер, выберите USB и точную модель. Нет статуса и переключения на TCP. После ошибки проверьте результат перед повтором. Профиля PT-2430PC нет.
+
+```yaml
+devices:
+  - /dev/usb/lp0:/dev/usb/lp0:w
+group_add:
+  - "${LP_GID:?Set LP_GID}"
+```

@@ -42,10 +42,45 @@ def layout(model):
     return '62', 90, 295 if model in ('QL-500', 'QL-550', 'QL-560', 'QL-650TD') else 150
 
 
-def render(job, model='QL-710W'):
+MEDIA = {
+    '12': (106, 0), '18': (234, 0), '29': (306, 0), '38': (413, 0),
+    '50': (554, 0), '54': (590, 0), '62': (696, 0),
+    '17x54': (165, 566), '17x87': (165, 956), '23x23': (202, 202),
+    '29x42': (306, 425), '29x90': (306, 991), '39x90': (413, 991),
+    '39x48': (425, 495), '52x29': (578, 271), '54x29': (598, 271),
+    '60x86': (672, 954), '62x29': (696, 271), '62x100': (696, 1109),
+}
+
+
+def fit_media(text, settings, media, minimum):
+    width, height = MEDIA[media]
+    lines = text.split('\n')
+    for size in range(settings.font_size, 11, -2):
+        font = ImageFont.truetype(FONT, size)
+        step = sum(font.getmetrics())
+        boxes = [font.getbbox(line) for line in lines]
+        required = max(r-l for l, _, r, _ in boxes) + PAD*2
+        depth = step*len(lines) + PAD*2
+        for rotate in (False, True):
+            w, h = (height or max(required, minimum), width) if rotate else (width, height or max(depth, minimum))
+            if required > w or depth > h or max(w, h) > 3500:
+                continue
+            image = Image.new('RGB', (w, h), 'white')
+            draw = ImageDraw.Draw(image)
+            for i, (line, (l, top, r, bottom)) in enumerate(zip(lines, boxes)):
+                x = PAD if settings.alignment == 'left' else (w-r+l)//2
+                y = (h-step*len(lines))//2 + i*step
+                draw.text((x-l, y+(step-bottom-top)//2), line, font=font, fill='black')
+            return image.transpose(Image.Transpose.ROTATE_90) if rotate else image
+    raise HTTPException(422, 'Слишком длинная этикетка')
+
+
+def render(job, model='QL-710W', size_id=None):
     text = job.text.rstrip().replace('\r\n', '\n').replace('\r', '\n')
     if not text or '\x00' in text:
         raise HTTPException(422, 'Проверьте текст этикетки')
+    if size_id in MEDIA and size_id != '62':
+        return fit_media(text, job.settings, size_id, layout(model)[2])
     words = set(text.split())
     for size in range(job.settings.font_size, 7, -2):
         font = ImageFont.truetype(FONT, size)
@@ -97,6 +132,8 @@ def calibrated(data, height, dx, row_bytes=90, pt=False):
 
 def raster(image, model, options):
     media, row_bytes, _ = layout(model)
+    if options.media != 'default':
+        media = options.media
     cmd = ['brother_ql_create', '-m', model, '-s', media, '-r', '0',
            '-t', str(options.threshold)]
     if options.dither:
@@ -114,6 +151,6 @@ def raster(image, model, options):
         # At 100% without dithering even the head margins become solid black.
         dx = 0 if not options.dither and options.threshold == 100 else round(options.offset * 300 / 25.4)
         pt = media.startswith('pt')
-        return calibrated(result.stdout, image.height, 0 if pt else dx, row_bytes, pt)
+        return calibrated(result.stdout, image.height, 0 if media != '62' else dx, row_bytes, pt)
     except (OSError, subprocess.SubprocessError, ValueError, OverflowError) as exc:
         raise HTTPException(502, 'Ошибка подготовки задания печати') from exc

@@ -107,7 +107,9 @@ nav{display:flex;gap:0;margin-left:auto}nav button{border:0;background:none;padd
 <dialog id="help"><div class="row"><h2>Клавиши</h2><button onclick="this.closest('dialog').close()">Закрыть</button></div><p>1 / 2 — печать «Приготовлено» / «Вскрыто»<br>3 — перейти к вводу текста<br>В редакторе вне поля ввода: 1–5 — недавние этикетки<br>Q / W / E / R — размер шрифта<br>A / S — слева / по центру<br>Ctrl или ⌘ + Enter — печать своей этикетки<br>Esc — вернуться к быстрой печати или закрыть окно<br>Удержание кнопки темы — системная тема<br>?debug=1 — тест без печати</p></dialog>
 <dialog id="config"><form id="profile"><div class="row"><h2>Настройки печати</h2><button type="button" class="plain" aria-label="Закрыть" id="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><p id="device" role="status"></p><button type="button" hidden id="probe">Проверить сохранённый принтер</button><p hidden role="status" id="result"></p><button type="button" id="retry" hidden>Повторить подключение</button>
 <section><label class="row">Модель<select id="deviceModel"><option>QL-500</option><option>QL-550</option><option>QL-560</option><option>QL-570</option><option>QL-580N</option><option>QL-600</option><option>QL-650TD</option><option>QL-700</option><option selected>QL-710W</option><option>QL-720NW</option><option>QL-800</option><option>QL-810W</option><option>QL-820NWB</option><option>QL-1050</option><option>QL-1060N</option><option>QL-1100</option><option>QL-1110NWB</option><option>QL-1115NWB</option><option>PT-E550W</option><option>PT-P700</option><option>PT-P750W</option><option>PT-P900W</option><option>PT-P950NW</option></select></label>
-<label>Адрес принтера<input id="host" placeholder="printer.home.arpa" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="253" aria-describedby="hostHint"></label>
+<label class="row">Подключение<select id="transport"><option value="tcp">TCP</option><option value="usb">USB · Linux (beta)</option></select></label>
+<label class="row">Носитель<select id="media"><option value="default">По модели</option><option value="12">12 mm</option><option value="18">18 mm</option><option value="29">29 mm</option><option value="38">38 mm</option><option value="50">50 mm</option><option value="54">54 mm</option><option value="62">62 mm</option><option value="17x54">17 × 54 mm</option><option value="17x87">17 × 87 mm</option><option value="23x23">23 × 23 mm</option><option value="29x42">29 × 42 mm</option><option value="29x90">29 × 90 mm</option><option value="39x90">39 × 90 mm</option><option value="39x48">39 × 48 mm</option><option value="52x29">52 × 29 mm</option><option value="54x29">54 × 29 mm</option><option value="60x86">60 × 86 mm</option><option value="62x29">62 × 29 mm</option><option value="62x100">62 × 100 mm</option></select></label>
+<label id="address">Адрес принтера<input id="host" placeholder="printer.home.arpa" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="253" aria-describedby="hostHint"></label>
 <small id="hostHint">Локальный IPv4 или DNS-имя без порта. Оставьте пустым, чтобы отключить печать.</small></section>
 <section><label class="row">Сдвиг по горизонтали <output id="mm"></output></label><input type="range" aria-label="Сдвиг в миллиметрах" id="offset" min="-1" max="1" step="0.1"><div class="row"><small>← 1 мм влево</small><small>1 мм вправо →</small></div><small>Сдвигает область печати на головке. На макете текста не виден.</small></section>
 <section><label class="row">Обрезать после печати<input type="checkbox" id="cut"></label><label class="row">Высокое качество<input type="checkbox" id="hq"></label><label class="row">Сглаживание точками (дизеринг)<input type="checkbox" id="dither"></label><div id="binary"><label class="row">Порог чёрного<output id="pct"></output></label><input type="range" aria-label="Порог чёрного" id="threshold" min="0" max="100"></div></section>
@@ -122,6 +124,7 @@ function read(key){try{return localStorage.getItem('label_'+key+'_v1')}catch{}}
 function store(key,value){try{localStorage.setItem('label_'+key+'_v1',value)}catch{}}
 // Capture only original UI strings, never user text or history.
 const translations = {en: {
+  "Подключение":"Connection", "Носитель":"Media", "По модели":"Model default", "Язык этикеток":"Label language", "Как в интерфейсе":"Same as interface", "Готов":"Ready", "Другой носитель":"Media mismatch",
   "Название (необязательно)": "Name (optional)",
   "Дата и время": "Date and time",
   "Сейчас": "Now", "Вчера": "Yesterday", "Позавчера": "2 days ago",
@@ -240,10 +243,378 @@ const translations = {en: {
   "Слишком длинная этикетка": "Label too long",
   "Требуется авторизация или бэкенд недоступен": "Sign in again or check the backend"
 }};
+Object.assign(translations,{
+  "de": {
+    "Приготовлено": "Zubereitet",
+    "Вскрыто": "Geöffnet",
+    "Годен до:": "Verbrauchen bis:",
+    "Подключение": "Verbindung",
+    "Носитель": "Medium",
+    "По модели": "Nach Modell",
+    "Язык этикеток": "Etikettensprache",
+    "Как в интерфейсе": "Wie Oberfläche",
+    "Язык": "Sprache",
+    "Как в браузере": "Browsersprache",
+    "Быстрая печать": "Schnelldruck",
+    "Нажмите на карточку, чтобы напечатать этикетку": "Zum Drucken antippen",
+    "Удерживайте: дата, срок и копии": "Halten: Datum, Frist, Kopien",
+    "Печатать": "Drucken",
+    "Напечатать": "Drucken",
+    "Своя этикетка": "Eigenes Etikett",
+    "Очистить": "Leeren",
+    "Текст": "Text",
+    "Размер шрифта": "Schriftgröße",
+    "Выравнивание": "Ausrichtung",
+    "Предпросмотр": "Vorschau",
+    "Название (необязательно)": "Name (optional)",
+    "Дата и время": "Datum und Uhrzeit",
+    "Сейчас": "Jetzt",
+    "Вчера": "Gestern",
+    "Позавчера": "Vorgestern",
+    "Копии": "Kopien",
+    "Срок, часы": "Haltbarkeit (h)",
+    "Без срока": "Keine",
+    "Закрыть": "Schließen",
+    "Сохранить": "Speichern",
+    "Сбросить": "Zurücksetzen",
+    "Настройки": "Einstellungen",
+    "Настройки печати": "Druckeinstellungen",
+    "Принтер": "Drucker",
+    "Модель": "Modell",
+    "Адрес принтера": "Druckeradresse",
+    "Готов": "Bereit",
+    "Тестовый режим: печать отключена": "Testmodus: Druck deaktiviert",
+    " · тест": " · Test",
+    "↑ Быстрая печать": "↑ Schnelldruck",
+    " мм": " mm"
+  },
+  "fr": {
+    "Приготовлено": "Préparé",
+    "Вскрыто": "Ouvert",
+    "Годен до:": "À consommer avant le :",
+    "Подключение": "Connexion",
+    "Носитель": "Support",
+    "По модели": "Selon le modèle",
+    "Язык этикеток": "Langue des étiquettes",
+    "Как в интерфейсе": "Comme l’interface",
+    "Язык": "Langue",
+    "Как в браузере": "Langue du navigateur",
+    "Быстрая печать": "Impression rapide",
+    "Нажмите на карточку, чтобы напечатать этикетку": "Touchez pour imprimer",
+    "Удерживайте: дата, срок и копии": "Maintenir : date, durée, copies",
+    "Печатать": "Imprimer",
+    "Напечатать": "Imprimer",
+    "Своя этикетка": "Étiquette libre",
+    "Очистить": "Effacer",
+    "Текст": "Texte",
+    "Размер шрифта": "Taille du texte",
+    "Выравнивание": "Alignement",
+    "Предпросмотр": "Aperçu",
+    "Название (необязательно)": "Nom (facultatif)",
+    "Дата и время": "Date et heure",
+    "Сейчас": "Maintenant",
+    "Вчера": "Hier",
+    "Позавчера": "Avant-hier",
+    "Копии": "Copies",
+    "Срок, часы": "Durée (h)",
+    "Без срока": "Aucune",
+    "Закрыть": "Fermer",
+    "Сохранить": "Enregistrer",
+    "Сбросить": "Réinitialiser",
+    "Настройки": "Réglages",
+    "Настройки печати": "Réglages d’impression",
+    "Принтер": "Imprimante",
+    "Модель": "Modèle",
+    "Адрес принтера": "Adresse de l’imprimante",
+    "Готов": "Prêt",
+    "Тестовый режим: печать отключена": "Test : impression désactivée",
+    " · тест": " · test",
+    "↑ Быстрая печать": "↑ Impression rapide",
+    " мм": " mm"
+  },
+  "es": {
+    "Приготовлено": "Preparado",
+    "Вскрыто": "Abierto",
+    "Годен до:": "Consumir antes de:",
+    "Подключение": "Conexión",
+    "Носитель": "Soporte",
+    "По модели": "Según modelo",
+    "Язык этикеток": "Idioma de etiquetas",
+    "Как в интерфейсе": "Igual que la interfaz",
+    "Язык": "Idioma",
+    "Как в браузере": "Del navegador",
+    "Быстрая печать": "Impresión rápida",
+    "Нажмите на карточку, чтобы напечатать этикетку": "Toca para imprimir",
+    "Удерживайте: дата, срок и копии": "Mantén: fecha, plazo y copias",
+    "Печатать": "Imprimir",
+    "Напечатать": "Imprimir",
+    "Своя этикетка": "Etiqueta personalizada",
+    "Очистить": "Borrar",
+    "Текст": "Texto",
+    "Размер шрифта": "Tamaño de letra",
+    "Выравнивание": "Alineación",
+    "Предпросмотр": "Vista previa",
+    "Название (необязательно)": "Nombre (opcional)",
+    "Дата и время": "Fecha y hora",
+    "Сейчас": "Ahora",
+    "Вчера": "Ayer",
+    "Позавчера": "Anteayer",
+    "Копии": "Copias",
+    "Срок, часы": "Duración (h)",
+    "Без срока": "Sin plazo",
+    "Закрыть": "Cerrar",
+    "Сохранить": "Guardar",
+    "Сбросить": "Restablecer",
+    "Настройки": "Ajustes",
+    "Настройки печати": "Ajustes de impresión",
+    "Принтер": "Impresora",
+    "Модель": "Modelo",
+    "Адрес принтера": "Dirección de impresora",
+    "Готов": "Lista",
+    "Тестовый режим: печать отключена": "Prueba: impresión desactivada",
+    " · тест": " · prueba",
+    "↑ Быстрая печать": "↑ Impresión rápida",
+    " мм": " mm"
+  },
+  "it": {
+    "Приготовлено": "Preparato",
+    "Вскрыто": "Aperto",
+    "Годен до:": "Da consumare entro:",
+    "Подключение": "Connessione",
+    "Носитель": "Supporto",
+    "По модели": "Per modello",
+    "Язык этикеток": "Lingua etichette",
+    "Как в интерфейсе": "Come interfaccia",
+    "Язык": "Lingua",
+    "Как в браузере": "Del browser",
+    "Быстрая печать": "Stampa rapida",
+    "Нажмите на карточку, чтобы напечатать этикетку": "Tocca per stampare",
+    "Удерживайте: дата, срок и копии": "Tieni premuto: data, durata, copie",
+    "Печатать": "Stampa",
+    "Напечатать": "Stampa",
+    "Своя этикетка": "Etichetta libera",
+    "Очистить": "Cancella",
+    "Текст": "Testo",
+    "Размер шрифта": "Dimensione testo",
+    "Выравнивание": "Allineamento",
+    "Предпросмотр": "Anteprima",
+    "Название (необязательно)": "Nome (facoltativo)",
+    "Дата и время": "Data e ora",
+    "Сейчас": "Ora",
+    "Вчера": "Ieri",
+    "Позавчера": "L’altro ieri",
+    "Копии": "Copie",
+    "Срок, часы": "Durata (h)",
+    "Без срока": "Nessuna",
+    "Закрыть": "Chiudi",
+    "Сохранить": "Salva",
+    "Сбросить": "Ripristina",
+    "Настройки": "Impostazioni",
+    "Настройки печати": "Impostazioni stampa",
+    "Принтер": "Stampante",
+    "Модель": "Modello",
+    "Адрес принтера": "Indirizzo stampante",
+    "Готов": "Pronta",
+    "Тестовый режим: печать отключена": "Test: stampa disattivata",
+    " · тест": " · test",
+    "↑ Быстрая печать": "↑ Stampa rapida",
+    " мм": " mm"
+  },
+  "pt": {
+    "Приготовлено": "Preparado",
+    "Вскрыто": "Aberto",
+    "Годен до:": "Consumir até:",
+    "Подключение": "Conexão",
+    "Носитель": "Suporte",
+    "По модели": "Por modelo",
+    "Язык этикеток": "Idioma das etiquetas",
+    "Как в интерфейсе": "Igual à interface",
+    "Язык": "Idioma",
+    "Как в браузере": "Do navegador",
+    "Быстрая печать": "Impressão rápida",
+    "Нажмите на карточку, чтобы напечатать этикетку": "Toque para imprimir",
+    "Удерживайте: дата, срок и копии": "Segure: data, prazo e cópias",
+    "Печатать": "Imprimir",
+    "Напечатать": "Imprimir",
+    "Своя этикетка": "Etiqueta personalizada",
+    "Очистить": "Limpar",
+    "Текст": "Texto",
+    "Размер шрифта": "Tamanho da fonte",
+    "Выравнивание": "Alinhamento",
+    "Предпросмотр": "Prévia",
+    "Название (необязательно)": "Nome (opcional)",
+    "Дата и время": "Data e hora",
+    "Сейчас": "Agora",
+    "Вчера": "Ontem",
+    "Позавчера": "Anteontem",
+    "Копии": "Cópias",
+    "Срок, часы": "Validade (h)",
+    "Без срока": "Sem prazo",
+    "Закрыть": "Fechar",
+    "Сохранить": "Guardar",
+    "Сбросить": "Repor",
+    "Настройки": "Definições",
+    "Настройки печати": "Opções de impressão",
+    "Принтер": "Impressora",
+    "Модель": "Modelo",
+    "Адрес принтера": "Endereço da impressora",
+    "Готов": "Pronta",
+    "Тестовый режим: печать отключена": "Teste: impressão desativada",
+    " · тест": " · teste",
+    "↑ Быстрая печать": "↑ Impressão rápida",
+    " мм": " mm"
+  },
+  "nl": {
+    "Приготовлено": "Bereid",
+    "Вскрыто": "Geopend",
+    "Годен до:": "Te gebruiken tot:",
+    "Подключение": "Verbinding",
+    "Носитель": "Medium",
+    "По модели": "Per model",
+    "Язык этикеток": "Etikettaal",
+    "Как в интерфейсе": "Als interface",
+    "Язык": "Taal",
+    "Как в браузере": "Browsertaal",
+    "Быстрая печать": "Snel afdrukken",
+    "Нажмите на карточку, чтобы напечатать этикетку": "Tik om af te drukken",
+    "Удерживайте: дата, срок и копии": "Vasthouden: datum, termijn, kopieën",
+    "Печатать": "Afdrukken",
+    "Напечатать": "Afdrukken",
+    "Своя этикетка": "Eigen etiket",
+    "Очистить": "Wissen",
+    "Текст": "Tekst",
+    "Размер шрифта": "Lettergrootte",
+    "Выравнивание": "Uitlijning",
+    "Предпросмотр": "Voorbeeld",
+    "Название (необязательно)": "Naam (optioneel)",
+    "Дата и время": "Datum en tijd",
+    "Сейчас": "Nu",
+    "Вчера": "Gisteren",
+    "Позавчера": "Eergisteren",
+    "Копии": "Kopieën",
+    "Срок, часы": "Houdbaar (u)",
+    "Без срока": "Geen",
+    "Закрыть": "Sluiten",
+    "Сохранить": "Opslaan",
+    "Сбросить": "Herstellen",
+    "Настройки": "Instellingen",
+    "Настройки печати": "Afdrukinstellingen",
+    "Принтер": "Printer",
+    "Модель": "Model",
+    "Адрес принтера": "Printeradres",
+    "Готов": "Gereed",
+    "Тестовый режим: печать отключена": "Test: afdrukken uit",
+    " · тест": " · test",
+    "↑ Быстрая печать": "↑ Snel afdrukken",
+    " мм": " mm"
+  },
+  "pl": {
+    "Приготовлено": "Przygotowano",
+    "Вскрыто": "Otwarto",
+    "Годен до:": "Spożyć do:",
+    "Подключение": "Połączenie",
+    "Носитель": "Nośnik",
+    "По модели": "Według modelu",
+    "Язык этикеток": "Język etykiet",
+    "Как в интерфейсе": "Jak interfejs",
+    "Язык": "Język",
+    "Как в браузере": "Jak w przeglądarce",
+    "Быстрая печать": "Szybki wydruk",
+    "Нажмите на карточку, чтобы напечатать этикетку": "Dotknij, aby wydrukować",
+    "Удерживайте: дата, срок и копии": "Przytrzymaj: data, termin, kopie",
+    "Печатать": "Drukuj",
+    "Напечатать": "Drukuj",
+    "Своя этикетка": "Własna etykieta",
+    "Очистить": "Wyczyść",
+    "Текст": "Tekst",
+    "Размер шрифта": "Rozmiar pisma",
+    "Выравнивание": "Wyrównanie",
+    "Предпросмотр": "Podgląd",
+    "Название (необязательно)": "Nazwa (opcjonalnie)",
+    "Дата и время": "Data i czas",
+    "Сейчас": "Teraz",
+    "Вчера": "Wczoraj",
+    "Позавчера": "Przedwczoraj",
+    "Копии": "Kopie",
+    "Срок, часы": "Trwałość (h)",
+    "Без срока": "Brak",
+    "Закрыть": "Zamknij",
+    "Сохранить": "Zapisz",
+    "Сбросить": "Resetuj",
+    "Настройки": "Ustawienia",
+    "Настройки печати": "Ustawienia wydruku",
+    "Принтер": "Drukarka",
+    "Модель": "Model",
+    "Адрес принтера": "Adres drukarki",
+    "Готов": "Gotowa",
+    "Тестовый режим: печать отключена": "Test: druk wyłączony",
+    " · тест": " · test",
+    "↑ Быстрая печать": "↑ Szybki wydruk",
+    " мм": " mm"
+  },
+  "uk": {
+    "Приготовлено": "Приготовано",
+    "Вскрыто": "Відкрито",
+    "Годен до:": "Вжити до:",
+    "Подключение": "Підключення",
+    "Носитель": "Носій",
+    "По модели": "За моделлю",
+    "Язык этикеток": "Мова етикеток",
+    "Как в интерфейсе": "Як в інтерфейсі",
+    "Язык": "Мова",
+    "Как в браузере": "Як у браузері",
+    "Быстрая печать": "Швидкий друк",
+    "Нажмите на карточку, чтобы напечатать этикетку": "Торкніться, щоб надрукувати",
+    "Удерживайте: дата, срок и копии": "Утримуйте: дата, строк і копії",
+    "Печатать": "Друкувати",
+    "Напечатать": "Друкувати",
+    "Своя этикетка": "Власна етикетка",
+    "Очистить": "Очистити",
+    "Текст": "Текст",
+    "Размер шрифта": "Розмір шрифту",
+    "Выравнивание": "Вирівнювання",
+    "Предпросмотр": "Перегляд",
+    "Название (необязательно)": "Назва (необов’язково)",
+    "Дата и время": "Дата й час",
+    "Сейчас": "Зараз",
+    "Вчера": "Учора",
+    "Позавчера": "Позавчора",
+    "Копии": "Копії",
+    "Срок, часы": "Строк (год)",
+    "Без срока": "Без строку",
+    "Закрыть": "Закрити",
+    "Сохранить": "Зберегти",
+    "Сбросить": "Скинути",
+    "Настройки": "Налаштування",
+    "Настройки печати": "Налаштування друку",
+    "Принтер": "Принтер",
+    "Модель": "Модель",
+    "Адрес принтера": "Адреса принтера",
+    "Готов": "Готовий",
+    "Тестовый режим: печать отключена": "Тест: друк вимкнено",
+    " · тест": " · тест",
+    "↑ Быстрая печать": "↑ Швидкий друк",
+    " мм": " мм"
+  }
+});
 const language=$('language');
+const labelLanguage=document.createElement('select');labelLanguage.id='labelLanguage';
+const labelRow=document.createElement('label');labelRow.className='row';labelRow.append('Язык этикеток',labelLanguage);language.parentElement.after(labelRow);
+labelLanguage.add(new Option('Как в интерфейсе','auto'));
+const names={en:'English',ru:'Русский',de:'Deutsch',fr:'Français',es:'Español',it:'Italiano',pt:'Português',nl:'Nederlands',pl:'Polski',uk:'Українська'};
+for(const [code,name] of Object.entries(names)){
+ if(!['ru','en'].includes(code))language.add(new Option(name,code));
+ labelLanguage.add(new Option(name,code));
+}
+labelLanguage.value=read('labelLanguage')||'auto';
+labelLanguage.onchange=()=>store('labelLanguage',labelLanguage.value);
+function printLang(){return labelLanguage.value==='auto'?lang:labelLanguage.value}
+function printLocale(){return printLang()===lang?locale:printLang()==='en'?'en-GB':printLang()}
+function printed(key){return translations[printLang()]?.[key]??key}
+function actionLabel(name){return printed(name===t('Приготовлено')?'Приготовлено':'Вскрыто')}
 language.value=read('language')||'auto';
 let lang,locale;
-function t(key){return translations[lang]?.[key]??key}
+function t(key){return translations[lang]?.[key]??(lang==='ru'?key:translations.en[key]??key)}
 const localized=[];
 const nodes=document.createTreeWalker(document,NodeFilter.SHOW_TEXT);
 while(nodes.nextNode()){
@@ -258,8 +629,8 @@ for(const attr of ['aria-label','placeholder','alt','data-text']){
 }
 function translate(){
  const preferred=language.value==='auto'?navigator.language:language.value;
- lang=preferred.startsWith('ru')?'ru':'en';
- locale=lang==='ru'?'ru-RU':preferred.startsWith('en-')?preferred:'en-GB';
+ lang=Object.hasOwn(names,preferred.split('-')[0])?preferred.split('-')[0]:'en';
+ locale=lang==='en'?(preferred.startsWith('en-')?preferred:'en-GB'):preferred;
  document.documentElement.lang=lang;
  localized.forEach(update=>update());
 }
@@ -295,19 +666,22 @@ let testProfile;
 let defaults,ready=debug,valid=false,busy=false;
 function buttons(){quick.forEach(b=>b.disabled=!ready);$('print').disabled=!ready||busy||!valid}
 function indicators(){
- const m=$('deviceModel').value;
- $('offset').disabled=m.startsWith('PT-');$('cut').disabled=m==='QL-500';
+ const m=$('deviceModel').value,usb=$('transport').value==='usb';
+ $('address').style.display=usb?'none':'';$('hostHint').hidden=usb;
+ $('media').disabled=m.startsWith('PT-');if($('media').disabled)$('media').value='default';
+ $('offset').disabled=m.startsWith('PT-')||!['default','62'].includes($('media').value);$('cut').disabled=m==='QL-500';
 $('mm').textContent=Number($('offset').value).toLocaleString(locale)+t(' мм');$('pct').textContent=$('threshold').value+' %';$('binary').hidden=$('dither').checked}
 function fill(p){for(const [k,v] of Object.entries(p))$(k)[typeof v==='boolean'?'checked':'value']=v;indicators()}
 function displayPrinter(p){
  const pt=p.deviceModel.startsWith('PT-');
- $('probe').hidden=debug||!p.host||pt; $('result').hidden=true;
+ const usb=p.transport==='usb';$('probe').hidden=debug||!p.host||pt||usb; $('result').hidden=true;
  lastProfile=p;offlineReason=null;
- ready=debug||!!p.host;
- $('model').textContent=p.host?'Brother '+p.deviceModel:t('Не настроен');
+ ready=debug||usb||!!p.host;
+ $('model').textContent=(p.host||usb)?'Brother '+p.deviceModel:t('Не настроен');
  const tape=(['PT-P900W','PT-P950NW'].includes(p.deviceModel)?36:24)+t(' мм');
  $('device').textContent=pt?tape:t('Лента 62 мм · 300 dpi');
  $('roll').textContent=pt?tape:t('Лента 62 мм');
+ if(p.media&&p.media!=='default')$('device').textContent=$('roll').textContent=p.media.replace('x',' × ')+t(' мм');
  $('warning').textContent=debug?testStatus():ready?'':t('Укажите адрес принтера в настройках');
  buttons();
 }
@@ -364,7 +738,7 @@ $('retry').onclick=()=>load(true);
 $('mode').onchange=()=>{const mode=$('mode').value;theme(mode);store('theme',mode)};
 buttons();load();$('settings').onclick=()=>load(true);$('close').onclick=()=>$('config').close();$('reset').onclick=()=>fill(defaults);$('profile').oninput=indicators;
 $('profile').onsubmit=async e=>{e.preventDefault();if($('save').disabled||$('save').hidden)return;$('save').disabled=true;
- try{const profile={host:$('host').value.trim(),deviceModel:$('deviceModel').value,offset:+$('offset').value,threshold:+$('threshold').value,cut:$('cut').checked,hq:$('hq').checked,dither:$('dither').checked};if(debug)testProfile=profile;else {await api('settings',profile,'PUT');displayPrinter(profile);preview()}theme($('mode').value);store('theme',$('mode').value);$('config').close();notify(debug?t('Тестовые настройки применены'):t('Настройки сохранены'))}
+ try{const profile={transport:$('transport').value,media:$('media').value,host:$('host').value.trim(),deviceModel:$('deviceModel').value,offset:+$('offset').value,threshold:+$('threshold').value,cut:$('cut').checked,hq:$('hq').checked,dither:$('dither').checked};if(debug){testProfile=profile;displayPrinter(profile);preview()}else {await api('settings',profile,'PUT');displayPrinter(profile);preview()}theme($('mode').value);store('theme',$('mode').value);$('config').close();notify(debug?t('Тестовые настройки применены'):t('Настройки сохранены'))}
  catch(e){$('error').textContent=message(e)}finally{$('save').disabled=false}};
 let historyList=[];try{historyList=JSON.parse(read('history')||'[]').filter(x=>typeof x==='string').slice(0,5)}catch{}
 function historyView(){ $('history').hidden=!historyList.length;$('recent').replaceChildren();for(const item of historyList){const b=document.createElement('button');b.textContent=item;b.onclick=()=>edit(item);$('recent').append(b)}}
@@ -373,7 +747,7 @@ historyView();$('forget').onclick=()=>{if(confirm(t('Очистить недав
 function edit(value){text.value=value;text.focus();preview()}
 $('clear').onclick=()=>edit('');
 let font=50,alignment='center',delay,controller,url;
-function job(value=text.value){return {text:value,settings:{label_size:'auto',font_size:font,alignment}}}
+function job(value=text.value){return {text:value,settings:{label_size:debug&&testProfile?.media&&testProfile.media!=='default'?testProfile.media:'auto',font_size:font,alignment}}}
 function preview(){
  clearTimeout(delay);controller?.abort();valid=false;buttons();const limit={30:260,50:150,70:95,90:60}[font];
  text.maxLength=limit;$('count').textContent=text.value.length+' / '+limit;
@@ -403,7 +777,7 @@ async function send(b){
  const now=new Date(),name=b.dataset.text;
  if(!ready||(!name&&(busy||!valid)))return;
  if(!name){busy=true;buttons()}
- const payload=name?{text:name+':\n'+now.toLocaleDateString(locale)+'\n'+now.toLocaleTimeString(locale),settings:{label_size:'auto',alignment:'center',font_size:50}}:job();
+ const payload=name?{text:actionLabel(name)+':\n'+now.toLocaleDateString(printLocale())+'\n'+now.toLocaleTimeString(printLocale()),settings:{label_size:debug&&testProfile?.media&&testProfile.media!=='default'?testProfile.media:'auto',alignment:'center',font_size:50}}:job();
  if(name&&!document.hidden){
    clearTimeout(b.resetTimer);b.copies=(b.copies||0)+1;
    if(b.copies>1)b.querySelector('.pair').dataset.series='×'+b.copies;
@@ -411,13 +785,14 @@ async function send(b){
  }
  try{if(!debug)await api('text/print',payload);buzz(true);notify(debug?t('Тест: задание не отправлено'):(name||t('Этикетка'))+t(' — отправлено на принтер'));if(!name&&!debug)remember([payload.text,...historyList.filter(x=>x!==payload.text)].slice(0,5))}
  catch(e){buzz(false);notify(message(e))}finally{if(!name){busy=false;buttons()}}}
-const states={ready:'Готов · 62 мм',no_media:'Нет ленты',cover_open:'Открыта крышка',wrong_media:'Нужна непрерывная лента 62 мм',printing:'Печатает',busy:'Очередь занята',error:'Ошибка принтера',unconfigured:'Не настроен'};
+const states={ready:'Готов',no_media:'Нет ленты',cover_open:'Открыта крышка',wrong_media:'Другой носитель',printing:'Печатает',busy:'Очередь занята',error:'Ошибка принтера',unconfigured:'Не настроен'};
 $('probe').onclick=async()=>{
  if(debug)return;
  const result=$('result');result.hidden=false;result.textContent=t('Проверяем…');$('probe').disabled=true;
  try{
    const data=await (await api('printer/status',undefined,'POST',AbortSignal.timeout(7000))).json();
-   result.textContent=t(states[data.status]||'Статус неизвестен');
+   result.textContent=t(states[data.status]||'Статус неизвестен')+(data.media?' · '+data.media.replace('x',' × ')+t(' мм'):'');
+   if(data.media&&$('deviceModel').value===lastProfile.deviceModel&&[...$('media').options].some(o=>o.value===data.media)){$('media').value=data.media;indicators()}
  }catch(e){result.textContent=message(e)}finally{$('probe').disabled=false}
 };
 const details=$('details');
@@ -443,9 +818,9 @@ details.addEventListener('focusin',()=>requestAnimationFrame(fitDetails));
 function batchText(){
  const d=new Date($('when').value),hours=Number($('hours').value);
  if(!Number.isFinite(d.getTime()))return '';
- const stamp=date=>date.toLocaleDateString(locale)+'\n'+date.toLocaleTimeString(locale);
- const lines=[$('dish').value.trim(),$('actionTitle').textContent+':',stamp(d)];
- if(hours>0&&hours<=8760)lines.push(t('Годен до:'),stamp(new Date(d.getTime()+hours*3600000)));
+ const stamp=date=>date.toLocaleDateString(printLocale())+'\n'+date.toLocaleTimeString(printLocale());
+ const lines=[$('dish').value.trim(),actionLabel($('actionTitle').textContent)+':',stamp(d)];
+ if(hours>0&&hours<=8760)lines.push(printed('Годен до:'),stamp(new Date(d.getTime()+hours*3600000)));
  return lines.filter(Boolean).join('\n');
 }
 function updateBatch(){
@@ -463,7 +838,7 @@ function clearProof(){
  proofURL=null;$('proof').hidden=true;$('proof').removeAttribute('src');
 }
 details.addEventListener('close',clearProof);
-function batchJob(text){return {text,settings:{label_size:'auto',alignment:'center',font_size:50}}}
+function batchJob(text){return {text,settings:{label_size:debug&&testProfile?.media&&testProfile.media!=='default'?testProfile.media:'auto',alignment:'center',font_size:50}}}
 function renderBatch(value){
  if(value===proofText)return;
  clearTimeout(proofTimer);proofRequest?.abort();proofText=value;

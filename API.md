@@ -7,7 +7,7 @@ Same origin as the UI. Protect every route. / Тот же домен, что у 
 | GET | `/api/v1/settings` | `model`, `configured`, `profile`, `defaults` |
 | PUT | `/api/v1/settings` | Saved profile / Сохранённый профиль |
 | POST | `/api/v1/text/preview` | PNG, no print / PNG без печати |
-| POST | `/api/v1/text/print` | `{"status":"sent"}` — TCP send only, not physical confirmation / Отправлено по TCP, не подтверждение печати |
+| POST | `/api/v1/text/print` | `{"status":"sent"}` — TCP or USB write only, not physical confirmation / Отправлено по TCP или USB, не подтверждение печати |
 
 ## Preview / Предпросмотр
 
@@ -30,7 +30,7 @@ PUT the full `profile` object from GET, not the wrapper. Omitted print parameter
 {"host":"","deviceModel":"QL-710W","offset":-0.5,"cut":true,"hq":true,"dither":true,"threshold":70}
 ```
 
-`label_size`: `auto` (model default, not roll detection), `62` (QL), `pt24` (PT-E550W/P700/P750W), `pt36` (PT-P900W/P950NW). Несовместимый размер / incompatible size: HTTP 422.
+`label_size`: `auto` (saved media or model default, not live roll detection), `62`, `29x90` etc. (QL, see `label.MEDIA`), `pt24` (PT-E550W/P700/P750W), `pt36` (PT-P900W/P950NW). Несовместимый размер / incompatible size: HTTP 422.
 
 `deviceModel`: QL-500, QL-550, QL-560, QL-570, QL-580N, QL-600, QL-650TD, QL-700, QL-710W, QL-720NW, QL-800, QL-810W, QL-820NWB, QL-1050, QL-1060N, QL-1100, QL-1110NWB, QL-1115NWB, PT-E550W, PT-P700, PT-P750W, PT-P900W, PT-P950NW. `offset`: −1…1 mm. `threshold`: 0…100 %.
 
@@ -49,3 +49,5 @@ Errors / Ошибки: `422` invalid input / неверные данные; `500
 No body. Queries the saved printer only. No print or feed command. A snapshot, not delivery confirmation. / Без тела. Запрашивает состояние сохранённого принтера без печати и подачи ленты. Не подтверждает выполнение заданий.
 
 `{"status":"ready"}` — `ready`, `busy`, `printing`, `unconfigured`, `cover_open`, `wrong_media`, `no_media`, `error`, `unknown`.
+
+`transport`: `tcp` (default) / `usb`. `media`: `default` or CLI size ID. TCP QL status may include `media`, `width`, `length`, `kind`. USB status unavailable. / Для USB статус недоступен. Размер из ответа TCP нужно подтвердить и сохранить.

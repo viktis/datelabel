@@ -4,12 +4,14 @@ import io
 import os
 import re
 import socket
+import subprocess
+import sys
 import time
 from ipaddress import IPv4Address, IPv4Network
 from pathlib import Path
 from typing import Literal
 
-from label import layout, raster, render
+from label import MEDIA, layout, raster, render
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
@@ -49,6 +51,8 @@ class Profile(BaseModel, extra='forbid', strict=True):
 
 
 class PrinterProfile(Profile):
+    transport: Literal['tcp', 'usb'] = 'tcp'
+    media: str = 'default'
     host: str = ''
     deviceModel: Literal[
         'QL-500', 'QL-550', 'QL-560', 'QL-570', 'QL-580N',
@@ -69,7 +73,7 @@ if 'host' not in profile.model_fields_set:
 
 @app.get('/api/v1/settings')
 async def get_profile():
-    return {'model': profile.deviceModel, 'configured': bool(profile.host), 'profile': profile, 'defaults': Profile()}
+    return {'model': profile.deviceModel, 'configured': profile.transport == 'usb' or bool(profile.host), 'profile': profile, 'defaults': Profile()}
 
 
 @app.put('/api/v1/settings')
@@ -81,8 +85,12 @@ async def save_profile(value: PrinterProfile):
         value.host = profile.host
     if 'deviceModel' not in value.model_fields_set:
         value.deviceModel = profile.deviceModel
+    for field in ('transport', 'media'):
+        if field not in value.model_fields_set:
+            setattr(value, field, getattr(profile, field))
+    selected(value)
     value.host = value.host.strip()
-    if value.host:
+    if value.host and value.transport == 'tcp':
         await asyncio.to_thread(printer_ip, value.host)
     try:
         tmp = profile_path.with_suffix('.tmp')
@@ -95,7 +103,7 @@ async def save_profile(value: PrinterProfile):
 
 
 class Settings(BaseModel):
-    label_size: Literal['62', 'pt24', 'pt36', 'auto'] = 'auto'
+    label_size: str = 'auto'
     alignment: Literal['left', 'center'] = 'center'
     font_size: Literal[30, 50, 70, 90] = 50
 
@@ -105,14 +113,35 @@ class Job(BaseModel):
     settings: Settings = Settings()
 
 
-def job_image(job, model):
-    if job.settings.label_size not in ('auto', layout(model)[0]):
+def selected(options, requested='auto'):
+    default = layout(options.deviceModel)[0]
+    size = options.media if requested == 'auto' else requested
+    if size == 'default' or size == default:
+        return default
+    if default != '62' or size not in MEDIA:
         raise HTTPException(422, 'Размер не соответствует модели принтера')
-    return render(job, model)
+    return size
+
+
+def job_image(job, options, preview=False):
+    size = selected(options, job.settings.label_size)
+    if not preview and selected(options) != size:
+        raise HTTPException(422, 'Размер не соответствует модели принтера')
+    return render(job, options.deviceModel, size)
+
+
+def usb_write(data):
+    # Bound even a blocking usblp write. No shell, network fallback or automatic retry.
+    try:
+        subprocess.run([sys.executable, 'usb_sink.py'], input=data, check=True, timeout=12)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise HTTPException(502, 'Ошибка связи с принтером') from exc
 
 
 def send(job, options):
-    data = raster(job_image(job, options.deviceModel), options.deviceModel, options)
+    data = raster(job_image(job, options), options.deviceModel, options)
+    if options.transport == 'usb':
+        return usb_write(data)
     try:
         with socket.create_connection((printer_ip(options.host), PORT), timeout=5) as connection:
             connection.sendall(data)
@@ -120,7 +149,7 @@ def send(job, options):
         raise HTTPException(502, 'Ошибка связи с принтером') from exc
 
 
-def decode_status(packet):
+def decode_status(packet, size='62'):
     if len(packet) != 32 or packet[:3] != bytes.fromhex('80 20 42'):
         return 'unknown'
     error, extra, width, media = packet[8:12]
@@ -139,10 +168,20 @@ def decode_status(packet):
         return 'unknown'
     if not media:
         return 'no_media'
-    return 'ready' if (width, media) == (62, 10) else 'wrong_media'
+    return 'ready' if detected(packet) == size else 'wrong_media'
 
 
-def probe(host):
+def detected(packet):
+    width, kind, length = packet[10], packet[11], packet[17]
+    if kind == 10:
+        return str(width)
+    if kind == 11:
+        key = f'{width}x{length}'
+        return {'38x90': '39x90', '60x87': '60x86'}.get(key, key)
+    return None
+
+
+def probe(host, size):
     try:
         with socket.create_connection((printer_ip(host), PORT), timeout=2) as conn:
             conn.sendall(b'\x1biS')  # ESC i S: status only, no print or feed
@@ -151,21 +190,27 @@ def probe(host):
             while len(packet) < 32:
                 left = deadline - time.monotonic()
                 if left <= 0:
-                    return 'unknown'
+                    return {'status': 'unknown'}
                 conn.settimeout(left)
                 chunk = conn.recv(32 - len(packet))
                 if not chunk:
-                    return 'unknown'
+                    return {'status': 'unknown'}
                 packet.extend(chunk)
-            return decode_status(packet)
+            state = decode_status(packet, size)
+            result = {'status': state}
+            if state in ('ready', 'wrong_media'):
+                result.update(media=detected(packet), width=packet[10], length=packet[17], kind=packet[11])
+            return result
     except (OSError, HTTPException):
-        return 'unknown'
+        return {'status': 'unknown'}
 
 
 @app.post('/api/v1/printer/status')
 async def printer_status():
     if PREVIEW_ONLY:
         raise HTTPException(403, 'Preview only')
+    if profile.transport == 'usb':
+        return {'status': 'unknown'}
     host = profile.host
     if not host:
         return {'status': 'unconfigured'}
@@ -174,7 +219,7 @@ async def printer_status():
     if printer.locked():
         return {'status': 'busy'}
     async with printer:
-        return {'status': await asyncio.to_thread(probe, host)}
+        return await asyncio.to_thread(probe, host, selected(profile))
 
 
 @app.get('/manifest.webmanifest', include_in_schema=False)
@@ -203,7 +248,7 @@ def index():
 @app.post('/api/v1/text/preview')
 def preview(job: Job):
     buffer = io.BytesIO()
-    job_image(job, profile.deviceModel).save(buffer, format='PNG')
+    job_image(job, profile, preview=True).save(buffer, format='PNG')
     return Response(buffer.getvalue(), media_type='image/png')
 
 
@@ -212,7 +257,7 @@ async def print_label(job: Job):
     if PREVIEW_ONLY:
         raise HTTPException(403, 'Preview only')
     options = profile
-    if not options.host:
+    if options.transport == 'tcp' and not options.host:
         raise HTTPException(503, 'Принтер не настроен')
     try:
         await asyncio.wait_for(printer.acquire(), timeout=12)
