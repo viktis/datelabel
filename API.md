@@ -41,3 +41,9 @@ Errors / Ошибки: `422` invalid input / неверные данные; `500
 - PUT rejects unknown keys. Use JSON booleans, not strings. `cut` controls the cutter, `hq` selects high quality, `dither` enables dithering; `threshold` applies without dithering. / PUT отклоняет лишние поля. Используйте логические значения, не строки. `cut` — обрезка, `hq` — высокое качество, `dither` — дизеринг; `threshold` действует при выключенном дизеринге.
 - The preview PNG is 696 pixels wide. Text containing NUL or rendering taller than 3500 pixels returns 422. / Ширина PNG — 696 точек. Символ NUL или высота макета более 3500 точек приводят к ошибке 422.
 - Printing waits up to 12 seconds for the in-process lock. There is no job ID or deduplication. Check the HTTP status, media type and response body: a proxy may return a login page with HTTP 200. / Печать ждёт освобождения блокировки до 12 секунд. Нет идентификаторов заданий и защиты от дублей. Проверяйте статус, тип и тело ответа: прокси может вернуть страницу входа с HTTP 200.
+
+## POST `/api/v1/printer/status` (experimental / экспериментально)
+
+No body. Queries the saved printer only. No print or feed command. A snapshot, not delivery confirmation. / Без тела. Запрашивает состояние сохранённого принтера без печати и подачи ленты. Не подтверждает выполнение заданий.
+
+`{"status":"ready"}` — `ready`, `busy`, `printing`, `unconfigured`, `cover_open`, `wrong_media`, `no_media`, `error`, `unknown`.

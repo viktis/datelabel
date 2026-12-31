@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DateLabel · Кухня</title>
 <link rel="icon" type="image/svg+xml" sizes="any" href="datelabel.svg">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#292437">
 <style>
 *{box-sizing:border-box}html{--bg:#f6f5f1;--ink:#252430;--card:white;--muted:#686873;--line:#e4e2df;--soft:#f3f2f5;--accent:#6044ce;--dot:#d6d4dc;color-scheme:light}
 html.dark{--bg:#18171c;--ink:#faf8ff;--card:#232229;--muted:#b6b3c2;--line:#393841;--soft:#302f38;--accent:#b9aaff;--dot:#494751;color-scheme:dark}
@@ -36,6 +39,13 @@ nav{display:flex;gap:0;margin-left:auto}nav button{border:0;background:none;padd
 @media(max-width:550px) and (orientation:landscape){.quick{align-items:center}.quick .art{display:none}}
 @media(prefers-reduced-motion:reduce){button{transition:none}button:enabled:hover,button:enabled:active,.quick:hover .art{transform:none}}
 #profile #host{display:block;width:100%;height:auto;cursor:text;margin:8px 0;font-size:16px}
+ .quick{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#details label{display:block;margin:12px 0}
+#details input{font:inherit;font-size:16px;display:block;width:100%;min-width:0;height:44px;background:var(--soft);color:inherit;border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:4px;cursor:text}
+#details .pair label{flex:1;min-width:0;margin:0}
+#sample{white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;background:#ffe465;color:#252430;padding:12px;margin:16px auto;width:85%;font-weight:650}
+#details .primary{width:100%}
+@media(max-width:620px){#details{margin:auto auto 0;width:100%;max-width:100%;border-radius:24px 24px 0 0;padding-bottom:max(20px,env(safe-area-inset-bottom))}}
 </style>
 <svg class="defs" aria-hidden="true"><defs>
 <symbol id="printer" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 18H3V8h18v10h-3M6 14h12v7H6zM17 11h1"/></symbol>
@@ -44,7 +54,7 @@ nav{display:flex;gap:0;margin-left:auto}nav button{border:0;background:none;padd
 <header><div class="brand"><img src="datelabel.svg" width="38" height="38" alt="">DateLabel</div>
 <nav aria-label="Разделы"><button id="first" aria-label="Быстрая печать" aria-current="true"></button><button id="second" aria-label="Своя этикетка"></button></nav>
 <div class="pair"><button id="theme" class="icon" aria-label="Переключить тему"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></svg></button><button id="settings" aria-label="Настройки"><svg><use href="#sliders"/></svg>Настройки</button></div></header>
-<main id="pages"><section id="home" class="page" aria-label="Быстрая печать"><div class="row intro"><div><h1>Быстрая печать</h1><p>Одно нажатие — этикетка с датой и временем</p></div><time id="clock"></time></div>
+<main id="pages"><section id="home" class="page" aria-label="Быстрая печать"><div class="row intro"><div><h1>Быстрая печать</h1><p>Нажмите для печати · Удерживайте для настройки</p></div><time id="clock"></time></div>
 <p id="warning" role="alert"></p>
 <div class="grid">
 <button class="quick" data-text="Приготовлено"><strong>Приготовлено <kbd>1</kbd></strong><span class="pair"><svg><use href="#printer"/></svg>Печатать</span>
@@ -60,15 +70,22 @@ nav{display:flex;gap:0;margin-left:auto}nav button{border:0;background:none;padd
 <div class="preview"><div class="row"><h3 id="previewTitle">Предпросмотр</h3><small class="pair"><span class="swatch"></span>Лента 62 мм</small></div><div class="board"><div class="tape" id="tape" hidden><div id="mock" hidden style="white-space:pre-wrap;overflow-wrap:anywhere;color:#181818;font-weight:700;line-height:1.2"></div><img id="image" alt="Макет текста"></div><p id="hint">Здесь появится ваш текст</p></div><button class="primary" id="print" disabled><svg><use href="#printer"/></svg>Напечатать</button></div></div>
 <div class="history" id="history" hidden><div class="row"><h3>Недавние</h3><button class="plain" id="forget">Удалить историю</button></div><div id="recent"></div></div></section>
 <footer class="row"><small class="pair"><svg><use href="#printer"/></svg><span id="model">Принтер</span> · 300 dpi</small><button class="plain" id="keys">Клавиши</button></footer></section></main>
+<dialog id="details" aria-labelledby="actionTitle"><form id="batch">
+<div class="row"><h2 id="actionTitle"></h2><button class="plain" type="button" id="dismiss">Закрыть</button></div>
+<label>Название (необязательно)<input id="dish" maxlength="48" autocomplete="off"></label>
+<label>Дата и время<input id="when" type="datetime-local" step="1" required></label>
+<div class="pair"><label>Копии<input type="number" id="count" min="1" max="10" value="1" required></label><label>Срок, часы<input type="number" id="hours" min="1" max="8760" placeholder="Не указан"></label></div>
+<div id="sample"></div><button class="primary" id="submitBatch"></button>
+</form></dialog>
 <dialog id="help"><div class="row"><h2>Клавиши</h2><button onclick="this.closest('dialog').close()">Закрыть</button></div><p>1 / 2 — печать «Приготовлено» / «Вскрыто»<br>3 — перейти к вводу текста<br>В редакторе вне поля ввода: 1–5 — недавние этикетки<br>Q / W / E / R — размер шрифта<br>A / S — слева / по центру<br>Ctrl или ⌘ + Enter — печать своей этикетки<br>Esc — вернуться к быстрой печати или закрыть окно<br>Удержание кнопки темы — системная тема<br>?debug=1 — тест без печати</p></dialog>
-<dialog id="config"><form id="profile"><div class="row"><h2>Настройки печати</h2><button type="button" class="plain" aria-label="Закрыть" id="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><p id="device" role="status"></p><button type="button" id="retry" hidden>Повторить подключение</button>
+<dialog id="config"><form id="profile"><div class="row"><h2>Настройки печати</h2><button type="button" class="plain" aria-label="Закрыть" id="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><p id="device" role="status"></p><button type="button" hidden id="probe">Проверить сохранённый принтер</button><p hidden role="status" id="result"></p><button type="button" id="retry" hidden>Повторить подключение</button>
 <section><label class="row">Модель<select id="deviceModel"><option>QL-710W</option><option>QL-720NW</option></select></label>
 <label>Адрес принтера<input id="host" placeholder="printer.home.arpa" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="253" aria-describedby="hostHint"></label>
 <small id="hostHint">Локальный IPv4 или DNS-имя без порта. Оставьте пустым, чтобы отключить печать.</small></section>
 <section><label class="row">Сдвиг по горизонтали <output id="mm"></output></label><input type="range" aria-label="Сдвиг в миллиметрах" id="offset" min="-1" max="1" step="0.1"><div class="row"><small>← 1 мм влево</small><small>1 мм вправо →</small></div><small>Сдвигает область печати на головке. На макете текста не виден.</small></section>
 <section><label class="row">Обрезать после печати<input type="checkbox" id="cut"></label><label class="row">Высокое качество<input type="checkbox" id="hq"></label><label class="row">Сглаживание точками (дизеринг)<input type="checkbox" id="dither"></label><div id="binary"><label class="row">Порог чёрного<output id="pct"></output></label><input type="range" aria-label="Порог чёрного" id="threshold" min="0" max="100"></div></section>
 <label class="row">Язык<select id="language"><option value="auto">Как в браузере</option><option value="en">English</option><option value="ru">Русский</option></select></label>
-<label class="row">Тема на этом устройстве<select id="mode"><option value="auto">Системная</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label><p id="scope">Параметры печати общие для всех устройств.</p><p id="error" role="alert"></p><div class="row"><button type="button" id="reset">Сбросить</button><button class="primary" id="save">Сохранить</button></div><small>DateLabel 1.1.0</small></form></dialog>
+<label class="row">Тема на этом устройстве<select id="mode"><option value="auto">Системная</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label><p id="scope">Параметры печати общие для всех устройств.</p><p id="error" role="alert"></p><div class="row"><button type="button" id="reset">Сбросить</button><button class="primary" id="save">Сохранить</button></div><small>DateLabel 1.2.0</small></form></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 'use strict';
@@ -78,10 +95,27 @@ function read(key){try{return localStorage.getItem('label_'+key+'_v1')}catch{}}
 function store(key,value){try{localStorage.setItem('label_'+key+'_v1',value)}catch{}}
 // Capture only original UI strings, never user text or history.
 const translations = {en: {
+  "Название (необязательно)": "Name (optional)",
+  "Дата и время": "Date and time",
+  "Копии": "Copies",
+  "Срок, часы": "Shelf life (h)",
+  "Не указан": "Not set",
+  "Годен до:": "Use by:",
+  "Проверить сохранённый принтер": "Check saved printer",
+  "Проверяем…": "Checking…",
+  "Готов · 62 мм": "Ready · 62 mm",
+  "Нет ленты": "No media",
+  "Открыта крышка": "Cover open",
+  "Нужна непрерывная лента 62 мм": "Load 62 mm continuous tape",
+  "Статус неизвестен": "Status unknown",
+  "Ошибка принтера": "Printer error",
+  "Печатает": "Printing",
+  "Очередь занята": "Queue busy",
+  "Подтверждено: ": "Confirmed: ",
   "DateLabel · Кухня": "DateLabel · Kitchen",
   "Настройки": "Settings",
   "Быстрая печать": "Quick print",
-  "Одно нажатие — этикетка с датой и временем": "Tap once for a label with the date and time",
+  "Нажмите для печати · Удерживайте для настройки": "Tap to print · Hold for options",
   "Приготовлено": "Prepared",
   "Печатать": "Print",
   "Вскрыто": "Opened",
@@ -232,6 +266,7 @@ function buttons(){quick.forEach(b=>b.disabled=!ready);$('print').disabled=!read
 function indicators(){$('mm').textContent=Number($('offset').value).toLocaleString(locale)+t(' мм');$('pct').textContent=$('threshold').value+' %';$('binary').hidden=$('dither').checked}
 function fill(p){for(const [k,v] of Object.entries(p))$(k)[typeof v==='boolean'?'checked':'value']=v;indicators()}
 function displayPrinter(p){
+ $('probe').hidden=debug||!p.host; $('result').hidden=true;
  lastProfile=p;offlineReason=null;
  ready=debug||!!p.host;
  $('model').textContent=p.host?'Brother '+p.deviceModel:t('Не настроен');
@@ -266,6 +301,7 @@ async function load(open=false){
    defaults??={offset:-0.5,threshold:70,cut:true,hq:true,dither:true};
    fill(testProfile??{...defaults,host:"",deviceModel:"QL-710W"});return;
   }
+  $('probe').hidden=$('result').hidden=true;
   showProfile(false);$('retry').hidden=true;
   $('device').textContent=t('Подключение к бэкенду…');
  }
@@ -338,7 +374,65 @@ async function send(b){
  }
  try{if(!debug)await api('text/print',payload);buzz(true);notify(debug?t('Тест: задание не отправлено'):(name||t('Этикетка'))+t(' — отправлено на принтер'));if(!name&&!debug)remember([payload.text,...historyList.filter(x=>x!==payload.text)].slice(0,5))}
  catch(e){buzz(false);notify(message(e))}finally{if(!name){busy=false;buttons()}}}
-for(const b of [...quick,$('print')])b.onclick=()=>send(b);
+const states={ready:'Готов · 62 мм',no_media:'Нет ленты',cover_open:'Открыта крышка',wrong_media:'Нужна непрерывная лента 62 мм',printing:'Печатает',busy:'Очередь занята',error:'Ошибка принтера',unconfigured:'Не настроен'};
+$('probe').onclick=async()=>{
+ if(debug)return;
+ const result=$('result');result.hidden=false;result.textContent=t('Проверяем…');$('probe').disabled=true;
+ try{
+   const data=await (await api('printer/status',undefined,'POST',AbortSignal.timeout(7000))).json();
+   result.textContent=t(states[data.status]||'Статус неизвестен');
+ }catch(e){result.textContent=message(e)}finally{$('probe').disabled=false}
+};
+const details=$('details');
+function batchText(){
+ const d=new Date($('when').value),hours=Number($('hours').value);
+ if(!Number.isFinite(d.getTime()))return '';
+ const stamp=date=>date.toLocaleDateString(locale)+'\n'+date.toLocaleTimeString(locale);
+ const lines=[$('dish').value.trim(),$('actionTitle').textContent+':',stamp(d)];
+ if(hours>0&&hours<=8760)lines.push(t('Годен до:'),stamp(new Date(d.getTime()+hours*3600000)));
+ return lines.filter(Boolean).join('\n');
+}
+function updateBatch(){
+ $('sample').textContent=batchText();
+ $('submitBatch').textContent=t('Печатать')+' ×'+$('count').value+(debug?t(' · тест'):'');
+}
+function optionsFor(b){
+ if(b.disabled||details.open||submitting)return;
+ $('batch').reset();$('actionTitle').textContent=b.dataset.text;
+ const now=new Date();
+ $('when').value=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,19);
+ updateBatch();details.showModal();$('dismiss').focus();
+}
+$('batch').oninput=updateBatch;
+$('dismiss').onclick=()=>details.close();
+let submitting=false;
+$('batch').onsubmit=async e=>{
+ e.preventDefault();if(!ready||submitting||!batchText())return;
+ const n=Number($('count').value),payload={text:batchText(),settings:{label_size:'62',alignment:'center',font_size:50}};
+ submitting=true;details.close();let sent=0;
+ try{
+   if(!debug)for(;sent<n;sent++)await api('text/print',payload);
+   buzz(true);notify(debug?t('Тест: задание не отправлено'):'×'+sent+t(' — отправлено на принтер'));
+ }catch(err){buzz(false);notify(t('Подтверждено: ')+sent+'/'+n+' · '+message(err))}
+ finally{submitting=false}
+};
+$('print').onclick=()=>send($('print'));
+for(const b of quick){
+ let timer,skip=false,x,y;
+ const cancel=()=>clearTimeout(timer);
+ b.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return;
+   cancel();skip=false;x=e.clientX;y=e.clientY;
+   timer=setTimeout(()=>{skip=true;optionsFor(b)},500);
+ };
+ b.onpointermove=e=>{if(e.buttons&&Math.hypot(e.clientX-x,e.clientY-y)>10){cancel();skip=true}};
+ b.onpointerup=cancel;
+ b.onpointercancel=()=>{cancel();skip=true};
+ b.onpointerleave=e=>{if(e.buttons){cancel();skip=true}};
+ window.addEventListener('blur',cancel);
+ b.oncontextmenu=e=>{e.preventDefault();cancel();skip=true;optionsFor(b)};
+ b.onclick=e=>{if(!details.open&&(!skip||!e.detail))send(b)};
+}
 $('keys').onclick=()=>$('help').showModal();if(params.has('help'))$('keys').click();
 const pages=$('pages'), custom=$('custom');
 const inEditor=()=>pages.scrollTop>=custom.offsetTop-pages.clientHeight/2;
@@ -371,6 +465,7 @@ document.addEventListener('keydown',e=>{
  if(e.repeat||document.querySelector('dialog[open]')||e.isComposing)return;
  if(e.key==='Escape'){go(false);return}
  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&inEditor()){e.preventDefault();$('print').click();return}
+ if(!inEditor()&&e.shiftKey&&['Digit1','Digit2'].includes(e.code)){e.preventDefault();optionsFor(quick[Number(e.code.at(-1))-1]);return}
  if(e.target===text||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
  if(/^[1-5]$/.test(e.key)){
    e.preventDefault();const i=Number(e.key)-1;

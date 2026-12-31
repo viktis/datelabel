@@ -30,6 +30,23 @@ async def check_print():
         profile = app.PrinterProfile(host='10.0.0.2', deviceModel=model)
         await app.save_profile(profile)
         assert app.PrinterProfile.model_validate_json(app.profile_path.read_text()) == profile
+        packet = bytearray(32)
+        packet[:3] = bytes.fromhex('80 20 42')
+        packet[10:12] = bytes([62, 10])
+        with patch('app.socket.create_connection') as connect:
+            stream = connect.return_value.__enter__.return_value
+            stream.recv.side_effect = [packet[:8], packet[8:]]
+            assert await app.printer_status() == {'status': 'ready'}
+            stream.sendall.assert_called_once_with(bytes.fromhex('1b 69 53'))
+            async with app.printer:
+                assert await app.printer_status() == {'status': 'busy'}
+            connect.assert_called_once()
+        for pos, value, state in [(9, 16, 'cover_open'), (8, 1, 'no_media'), (10, 29, 'wrong_media'),
+                                  (19, 1, 'printing'), (0, 0, 'unknown'), (9, 128, 'error')]:
+            changed = packet.copy()
+            changed[pos] = value
+            assert app.decode_status(changed) == state
+        assert app.decode_status(packet[:-1]) == 'unknown'
         job = app.Job(text=text + ':\n31.12.2026\n14:35:12')
         assert app.preview(job).body.startswith(b'\x89PNG')
         with patch('app.socket.create_connection') as connect:

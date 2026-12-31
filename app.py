@@ -4,6 +4,7 @@ import io
 import os
 import re
 import socket
+import time
 from ipaddress import IPv4Address, IPv4Network
 from pathlib import Path
 from typing import Literal
@@ -34,7 +35,7 @@ def printer_ip(host):
     return str(ip)
 
 
-app = FastAPI(title="DateLabel", version="1.1.0", docs_url=None, redoc_url=None)
+app = FastAPI(title="DateLabel", version="1.2.0", docs_url=None, redoc_url=None)
 printer = asyncio.Lock()
 
 
@@ -102,6 +103,69 @@ def send(job, options):
             connection.sendall(data)
     except OSError as exc:
         raise HTTPException(502, 'Ошибка связи с принтером') from exc
+
+
+def decode_status(packet):
+    if len(packet) != 32 or packet[:3] != bytes.fromhex('80 20 42'):
+        return 'unknown'
+    error, extra, width, media = packet[8:12]
+    kind, phase = packet[18:20]
+    if kind not in (0, 2):
+        return 'unknown'
+    if extra & 16:
+        return 'cover_open'
+    if error & 3:
+        return 'no_media'
+    if error or extra or kind == 2:
+        return 'error'
+    if phase == 1:
+        return 'printing'
+    if phase != 0:
+        return 'unknown'
+    if not media:
+        return 'no_media'
+    return 'ready' if (width, media) == (62, 10) else 'wrong_media'
+
+
+def probe(host):
+    try:
+        with socket.create_connection((printer_ip(host), PORT), timeout=2) as conn:
+            conn.sendall(b'\x1biS')  # ESC i S: status only, no print or feed
+            deadline = time.monotonic() + 2
+            packet = bytearray()
+            while len(packet) < 32:
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    return 'unknown'
+                conn.settimeout(left)
+                chunk = conn.recv(32 - len(packet))
+                if not chunk:
+                    return 'unknown'
+                packet.extend(chunk)
+            return decode_status(packet)
+    except (OSError, HTTPException):
+        return 'unknown'
+
+
+@app.post('/api/v1/printer/status')
+async def printer_status():
+    host = profile.host
+    if not host:
+        return {'status': 'unconfigured'}
+    if printer.locked():
+        return {'status': 'busy'}
+    async with printer:
+        return {'status': await asyncio.to_thread(probe, host)}
+
+
+@app.get('/manifest.webmanifest', include_in_schema=False)
+def manifest():
+    return FileResponse('manifest.webmanifest', media_type='application/manifest+json')
+
+
+@app.get('/icon-{size}.png', include_in_schema=False)
+def icon(size: Literal['180', '192', '512']):
+    return FileResponse(f'icon-{size}.png', media_type='image/png')
 
 
 @app.get('/datelabel.svg', include_in_schema=False)

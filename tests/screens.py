@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright, expect
 out = Path('dist/screens')
 out.mkdir(parents=True, exist_ok=True)
 base = 'http://127.0.0.1:8080'
-allowed = {('GET', path) for path in ('/?debug=1', '/datelabel.svg', '/api/v1/settings', '/favicon.ico')}
+allowed = {('GET', path) for path in ('/?debug=1', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/icon-180.png', '/datelabel.svg', '/api/v1/settings', '/favicon.ico')}
 allowed.add(('POST', '/api/v1/text/preview'))
 
 
@@ -38,6 +38,21 @@ with sync_playwright() as pw:
         page.screenshot(path=out / f'{lang}-quick.png', animations='disabled',
                         style='#warning { display: none !important }')
         expect(warning).to_be_visible()
+        quick = page.locator('.quick').first
+        quick.tap()
+        quick.tap()
+        expect(quick.locator('.pair')).to_have_attribute('data-series', '×2')
+        quick.click(delay=650)
+        expect(page.locator('#details')).to_be_visible()
+        expect(quick.locator('.pair')).to_have_attribute('data-series', '×2')
+        page.locator('#dish').fill('Soup')
+        page.locator('#hours').fill('24')
+        page.locator('#count').fill('3')
+        expect(page.locator('#sample')).to_contain_text('Soup')
+        expect(page.locator('#sample')).to_contain_text('2027')
+        expect(page.locator('#submitBatch')).to_contain_text('×3')
+        page.locator('#submitBatch').tap()
+        expect(page.locator('#details')).not_to_be_visible()
         page.locator('#down').tap()
         page.locator('#text').fill(sample)
         page.locator('#text').blur()

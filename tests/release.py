@@ -9,7 +9,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = '''
 .env.example .dockerignore .gitignore Dockerfile compose.public.yaml
-app.py label.py index.html datelabel.svg LICENSE NOTICES.md
+app.py label.py index.html datelabel.svg manifest.webmanifest icon-180.png icon-192.png icon-512.png LICENSE NOTICES.md
 README.md README.ru.md API.md OPERATIONS.md CHANGELOG.md CONTRIBUTING.md SECURITY.md
 docs/social-preview.html docs/images/printer.jpg docs/images/prepared.jpg docs/images/opened.jpg
 tests/check.sh tests/screens.py tests/smoke.py tests/release.py
