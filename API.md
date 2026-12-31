@@ -51,3 +51,5 @@ No body. Queries the saved printer only. No print or feed command. A snapshot, n
 `{"status":"ready"}` — `ready`, `busy`, `printing`, `unconfigured`, `cover_open`, `wrong_media`, `no_media`, `error`, `unknown`.
 
 `transport`: `tcp` (default) / `usb`. `media`: `default` or CLI size ID. TCP QL status may include `media`, `width`, `length`, `kind`. USB status unavailable. / Для USB статус недоступен. Размер из ответа TCP нужно подтвердить и сохранить.
+
+`preview_model` (optional, top level, preview only): simulate a supported model with its default media or an explicit `settings.label_size`, without saving the profile. Printing always uses the saved printer. / Необязательный параметр верхнего уровня `preview_model` моделирует принтер только для предпросмотра. Размер по умолчанию берётся из модели, другой можно задать через `settings.label_size`. Печать использует сохранённый профиль.

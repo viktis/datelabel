@@ -114,7 +114,7 @@ nav{display:flex;gap:0;margin-left:auto}nav button{border:0;background:none;padd
 <section><label class="row">Сдвиг по горизонтали <output id="mm"></output></label><input type="range" aria-label="Сдвиг в миллиметрах" id="offset" min="-1" max="1" step="0.1"><div class="row"><small>← 1 мм влево</small><small>1 мм вправо →</small></div><small>Сдвигает область печати на головке. На макете текста не виден.</small></section>
 <section><label class="row">Обрезать после печати<input type="checkbox" id="cut"></label><label class="row">Высокое качество<input type="checkbox" id="hq"></label><label class="row">Сглаживание точками (дизеринг)<input type="checkbox" id="dither"></label><div id="binary"><label class="row">Порог чёрного<output id="pct"></output></label><input type="range" aria-label="Порог чёрного" id="threshold" min="0" max="100"></div></section>
 <label class="row">Язык<select id="language"><option value="auto">Как в браузере</option><option value="en">English</option><option value="ru">Русский</option></select></label>
-<label class="row">Тема на этом устройстве<select id="mode"><option value="auto">Системная</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label><p id="scope">Параметры печати общие для всех устройств.</p><p id="error" role="alert"></p><div class="row"><button type="button" id="reset">Сбросить</button><button class="primary" id="save">Сохранить</button></div><small>DateLabel 1.2.0-beta.1</small></form></dialog>
+<label class="row">Тема на этом устройстве<select id="mode"><option value="auto">Системная</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label><p id="scope">Параметры печати общие для всех устройств.</p><p id="error" role="alert"></p><div class="row"><button type="button" id="reset">Сбросить</button><button class="primary" id="save">Сохранить</button></div><small>DateLabel 1.2.0-beta.2</small></form></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 'use strict';
@@ -124,6 +124,7 @@ function read(key){try{return localStorage.getItem('label_'+key+'_v1')}catch{}}
 function store(key,value){try{localStorage.setItem('label_'+key+'_v1',value)}catch{}}
 // Capture only original UI strings, never user text or history.
 const translations = {en: {
+  "Формат даты":"Date format", "По языку этикеток":"Use label language",
   "Подключение":"Connection", "Носитель":"Media", "По модели":"Model default", "Язык этикеток":"Label language", "Как в интерфейсе":"Same as interface", "Готов":"Ready", "Другой носитель":"Media mismatch",
   "Название (необязательно)": "Name (optional)",
   "Дата и время": "Date and time",
@@ -286,7 +287,22 @@ Object.assign(translations,{
     "Тестовый режим: печать отключена": "Testmodus: Druck deaktiviert",
     " · тест": " · Test",
     "↑ Быстрая печать": "↑ Schnelldruck",
-    " мм": " mm"
+    " мм": " mm",
+    "Формат даты": "Datumsformat",
+    "По языку этикеток": "Nach Etikettensprache",
+    "Другой носитель": "Anderes Medium",
+    "Проверить сохранённый принтер": "Gespeicherten Drucker prüfen",
+    "Проверяем…": "Prüfung läuft…",
+    "Нет ленты": "Kein Band",
+    "Открыта крышка": "Deckel offen",
+    "Статус неизвестен": "Status unbekannt",
+    "Ошибка принтера": "Druckerfehler",
+    "Печатает": "Druckt",
+    "Очередь занята": "Warteschlange belegt",
+    "Не настроен": "Nicht eingerichtet",
+    "Размер не соответствует модели принтера": "Format passt nicht zum Druckermodell",
+    "Ошибка связи с принтером": "Verbindungsfehler beim Drucker",
+    "Настройки сохранены": "Einstellungen gespeichert"
   },
   "fr": {
     "Приготовлено": "Préparé",
@@ -330,7 +346,22 @@ Object.assign(translations,{
     "Тестовый режим: печать отключена": "Test : impression désactivée",
     " · тест": " · test",
     "↑ Быстрая печать": "↑ Impression rapide",
-    " мм": " mm"
+    " мм": " mm",
+    "Формат даты": "Format de date",
+    "По языку этикеток": "Selon la langue des étiquettes",
+    "Другой носитель": "Support différent",
+    "Проверить сохранённый принтер": "Vérifier l’imprimante enregistrée",
+    "Проверяем…": "Vérification…",
+    "Нет ленты": "Pas de rouleau",
+    "Открыта крышка": "Capot ouvert",
+    "Статус неизвестен": "État inconnu",
+    "Ошибка принтера": "Erreur d’impression",
+    "Печатает": "Impression en cours",
+    "Очередь занята": "File occupée",
+    "Не настроен": "Non configurée",
+    "Размер не соответствует модели принтера": "Format incompatible avec ce modèle",
+    "Ошибка связи с принтером": "Erreur de communication avec l’imprimante",
+    "Настройки сохранены": "Réglages enregistrés"
   },
   "es": {
     "Приготовлено": "Preparado",
@@ -374,7 +405,22 @@ Object.assign(translations,{
     "Тестовый режим: печать отключена": "Prueba: impresión desactivada",
     " · тест": " · prueba",
     "↑ Быстрая печать": "↑ Impresión rápida",
-    " мм": " mm"
+    " мм": " mm",
+    "Формат даты": "Formato de fecha",
+    "По языку этикеток": "Según el idioma de la etiqueta",
+    "Другой носитель": "Otro soporte",
+    "Проверить сохранённый принтер": "Comprobar impresora guardada",
+    "Проверяем…": "Comprobando…",
+    "Нет ленты": "Sin rollo",
+    "Открыта крышка": "Tapa abierta",
+    "Статус неизвестен": "Estado desconocido",
+    "Ошибка принтера": "Error de impresora",
+    "Печатает": "Imprimiendo",
+    "Очередь занята": "Cola ocupada",
+    "Не настроен": "Sin configurar",
+    "Размер не соответствует модели принтера": "Formato incompatible con el modelo",
+    "Ошибка связи с принтером": "Error de comunicación con la impresora",
+    "Настройки сохранены": "Ajustes guardados"
   },
   "it": {
     "Приготовлено": "Preparato",
@@ -418,7 +464,22 @@ Object.assign(translations,{
     "Тестовый режим: печать отключена": "Test: stampa disattivata",
     " · тест": " · test",
     "↑ Быстрая печать": "↑ Stampa rapida",
-    " мм": " mm"
+    " мм": " mm",
+    "Формат даты": "Formato data",
+    "По языку этикеток": "Secondo la lingua delle etichette",
+    "Другой носитель": "Supporto diverso",
+    "Проверить сохранённый принтер": "Verifica stampante salvata",
+    "Проверяем…": "Verifica…",
+    "Нет ленты": "Rotolo assente",
+    "Открыта крышка": "Coperchio aperto",
+    "Статус неизвестен": "Stato sconosciuto",
+    "Ошибка принтера": "Errore stampante",
+    "Печатает": "Stampa in corso",
+    "Очередь занята": "Coda occupata",
+    "Не настроен": "Non configurata",
+    "Размер не соответствует модели принтера": "Formato incompatibile con il modello",
+    "Ошибка связи с принтером": "Errore di comunicazione con la stampante",
+    "Настройки сохранены": "Impostazioni salvate"
   },
   "pt": {
     "Приготовлено": "Preparado",
@@ -462,7 +523,22 @@ Object.assign(translations,{
     "Тестовый режим: печать отключена": "Teste: impressão desativada",
     " · тест": " · teste",
     "↑ Быстрая печать": "↑ Impressão rápida",
-    " мм": " mm"
+    " мм": " mm",
+    "Формат даты": "Formato da data",
+    "По языку этикеток": "Conforme o idioma da etiqueta",
+    "Другой носитель": "Outro suporte",
+    "Проверить сохранённый принтер": "Verificar impressora guardada",
+    "Проверяем…": "A verificar…",
+    "Нет ленты": "Sem rolo",
+    "Открыта крышка": "Tampa aberta",
+    "Статус неизвестен": "Estado desconhecido",
+    "Ошибка принтера": "Erro da impressora",
+    "Печатает": "A imprimir",
+    "Очередь занята": "Fila ocupada",
+    "Не настроен": "Não configurada",
+    "Размер не соответствует модели принтера": "Formato incompatível com o modelo",
+    "Ошибка связи с принтером": "Erro de comunicação com a impressora",
+    "Настройки сохранены": "Definições guardadas"
   },
   "nl": {
     "Приготовлено": "Bereid",
@@ -506,7 +582,22 @@ Object.assign(translations,{
     "Тестовый режим: печать отключена": "Test: afdrukken uit",
     " · тест": " · test",
     "↑ Быстрая печать": "↑ Snel afdrukken",
-    " мм": " mm"
+    " мм": " mm",
+    "Формат даты": "Datumnotatie",
+    "По языку этикеток": "Volgens etiketstaal",
+    "Другой носитель": "Ander medium",
+    "Проверить сохранённый принтер": "Opgeslagen printer controleren",
+    "Проверяем…": "Controleren…",
+    "Нет ленты": "Geen rol",
+    "Открыта крышка": "Klep open",
+    "Статус неизвестен": "Status onbekend",
+    "Ошибка принтера": "Printerfout",
+    "Печатает": "Bezig met afdrukken",
+    "Очередь занята": "Wachtrij bezet",
+    "Не настроен": "Niet ingesteld",
+    "Размер не соответствует модели принтера": "Formaat past niet bij dit model",
+    "Ошибка связи с принтером": "Communicatiefout met printer",
+    "Настройки сохранены": "Instellingen opgeslagen"
   },
   "pl": {
     "Приготовлено": "Przygotowano",
@@ -550,7 +641,22 @@ Object.assign(translations,{
     "Тестовый режим: печать отключена": "Test: druk wyłączony",
     " · тест": " · test",
     "↑ Быстрая печать": "↑ Szybki wydruk",
-    " мм": " mm"
+    " мм": " mm",
+    "Формат даты": "Format daty",
+    "По языку этикеток": "Według języka etykiet",
+    "Другой носитель": "Inny nośnik",
+    "Проверить сохранённый принтер": "Sprawdź zapisaną drukarkę",
+    "Проверяем…": "Sprawdzanie…",
+    "Нет ленты": "Brak rolki",
+    "Открыта крышка": "Otwarta pokrywa",
+    "Статус неизвестен": "Stan nieznany",
+    "Ошибка принтера": "Błąd drukarki",
+    "Печатает": "Drukowanie",
+    "Очередь занята": "Kolejka zajęta",
+    "Не настроен": "Nie skonfigurowano",
+    "Размер не соответствует модели принтера": "Format nie pasuje do modelu",
+    "Ошибка связи с принтером": "Błąd komunikacji z drukarką",
+    "Настройки сохранены": "Zapisano ustawienia"
   },
   "uk": {
     "Приготовлено": "Приготовано",
@@ -594,7 +700,22 @@ Object.assign(translations,{
     "Тестовый режим: печать отключена": "Тест: друк вимкнено",
     " · тест": " · тест",
     "↑ Быстрая печать": "↑ Швидкий друк",
-    " мм": " мм"
+    " мм": " мм",
+    "Формат даты": "Формат дати",
+    "По языку этикеток": "За мовою етикетки",
+    "Другой носитель": "Інший носій",
+    "Проверить сохранённый принтер": "Перевірити збережений принтер",
+    "Проверяем…": "Перевіряємо…",
+    "Нет ленты": "Немає стрічки",
+    "Открыта крышка": "Кришка відкрита",
+    "Статус неизвестен": "Стан невідомий",
+    "Ошибка принтера": "Помилка принтера",
+    "Печатает": "Друкує",
+    "Очередь занята": "Черга зайнята",
+    "Не настроен": "Не налаштовано",
+    "Размер не соответствует модели принтера": "Формат не відповідає моделі принтера",
+    "Ошибка связи с принтером": "Помилка зв’язку з принтером",
+    "Настройки сохранены": "Налаштування збережено"
   }
 });
 const language=$('language');
@@ -606,13 +727,27 @@ for(const [code,name] of Object.entries(names)){
  if(!['ru','en'].includes(code))language.add(new Option(name,code));
  labelLanguage.add(new Option(name,code));
 }
-labelLanguage.value=read('labelLanguage')||'auto';
+function preference(select){
+ const saved=read(select.id);
+ select.value=[...select.options].some(o=>o.value===saved)?saved:'auto';
+}
+preference(labelLanguage);
+const dateFormat=document.createElement('select');dateFormat.id='dateFormat';
+const formatRow=document.createElement('label');formatRow.className='row';
+formatRow.append('Формат даты',dateFormat);labelRow.after(formatRow);
+for(const [key,title] of Object.entries({auto:'По языку этикеток',iso:'2026-12-31',dot:'31.12.2026',uk:'31/12/2026',us:'12/31/2026'}))dateFormat.add(new Option(title,key));
+preference(dateFormat);
+dateFormat.onchange=()=>store('dateFormat',dateFormat.value);
+function labelDate(d){
+ const year=d.getFullYear(),month=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');
+ return ({iso:`${year}-${month}-${day}`,dot:`${day}.${month}.${year}`,uk:`${day}/${month}/${year}`,us:`${month}/${day}/${year}`})[dateFormat.value]??d.toLocaleDateString(printLocale());
+}
 labelLanguage.onchange=()=>store('labelLanguage',labelLanguage.value);
 function printLang(){return labelLanguage.value==='auto'?lang:labelLanguage.value}
 function printLocale(){return printLang()===lang?locale:printLang()==='en'?'en-GB':printLang()}
 function printed(key){return translations[printLang()]?.[key]??key}
 function actionLabel(name){return printed(name===t('Приготовлено')?'Приготовлено':'Вскрыто')}
-language.value=read('language')||'auto';
+preference(language);
 let lang,locale;
 function t(key){return translations[lang]?.[key]??(lang==='ru'?key:translations.en[key]??key)}
 const localized=[];
@@ -665,7 +800,15 @@ if(debug){
 let testProfile;
 let defaults,ready=debug,valid=false,busy=false;
 function buttons(){quick.forEach(b=>b.disabled=!ready);$('print').disabled=!ready||busy||!valid}
+function canProbe(){
+ return !debug&&lastProfile?.transport==='tcp'&&!!lastProfile.host&&
+   !lastProfile.deviceModel.startsWith('PT-')&&$('transport').value==='tcp'&&
+   $('host').value.trim()===lastProfile.host&&$('deviceModel').value===lastProfile.deviceModel;
+}
+let probeRevision=0;
 function indicators(){
+ probeRevision++;
+ $('probe').hidden=!canProbe();$('result').hidden=true;
  const m=$('deviceModel').value,usb=$('transport').value==='usb';
  $('address').style.display=usb?'none':'';$('hostHint').hidden=usb;
  $('media').disabled=m.startsWith('PT-');if($('media').disabled)$('media').value='default';
@@ -674,8 +817,8 @@ $('mm').textContent=Number($('offset').value).toLocaleString(locale)+t(' мм');
 function fill(p){for(const [k,v] of Object.entries(p))$(k)[typeof v==='boolean'?'checked':'value']=v;indicators()}
 function displayPrinter(p){
  const pt=p.deviceModel.startsWith('PT-');
- const usb=p.transport==='usb';$('probe').hidden=debug||!p.host||pt||usb; $('result').hidden=true;
- lastProfile=p;offlineReason=null;
+ const usb=p.transport==='usb';
+ lastProfile=p;offlineReason=null;indicators();
  ready=debug||usb||!!p.host;
  $('model').textContent=(p.host||usb)?'Brother '+p.deviceModel:t('Не настроен');
  const tape=(['PT-P900W','PT-P950NW'].includes(p.deviceModel)?36:24)+t(' мм');
@@ -723,7 +866,7 @@ async function load(open=false){
   const data=await (await api('settings',undefined,'GET',request.signal)).json();
   if(request!==settingsRequest)return;
   defaults=data.defaults;if(debug)testProfile??=data.profile;
-  displayPrinter(data.profile);
+  displayPrinter(debug?testProfile:data.profile);
   if(open){fill(data.profile);showProfile(true)}
  }catch(e){
   if(request!==settingsRequest)return;
@@ -747,7 +890,12 @@ historyView();$('forget').onclick=()=>{if(confirm(t('Очистить недав
 function edit(value){text.value=value;text.focus();preview()}
 $('clear').onclick=()=>edit('');
 let font=50,alignment='center',delay,controller,url;
-function job(value=text.value){return {text:value,settings:{label_size:debug&&testProfile?.media&&testProfile.media!=='default'?testProfile.media:'auto',font_size:font,alignment}}}
+function previewPayload(payload){
+ if(!debug||!testProfile)return payload;
+ return {...payload,preview_model:testProfile.deviceModel,
+   settings:{...payload.settings,label_size:testProfile.media||'default'}};
+}
+function job(value=text.value){return {text:value,settings:{label_size:'auto',font_size:font,alignment}}}
 function preview(){
  clearTimeout(delay);controller?.abort();valid=false;buttons();const limit={30:260,50:150,70:95,90:60}[font];
  text.maxLength=limit;$('count').textContent=text.value.length+' / '+limit;
@@ -762,7 +910,7 @@ function preview(){
    valid=true;buttons();
  }
  $('hint').textContent=t('Формируем макет…');controller=new AbortController();const {signal}=controller;
- delay=setTimeout(async()=>{try{const blob=await (await api('text/preview',job(),'POST',signal)).blob();if(signal.aborted)return;
+ delay=setTimeout(async()=>{try{const blob=await (await api('text/preview',previewPayload(job()),'POST',signal)).blob();if(signal.aborted)return;
  if(debug&&blob.type!=='image/png')return;
  $('mock').hidden=true;$('image').hidden=false;$('previewTitle').textContent=t('Предпросмотр');
  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('image').src=url;$('hint').hidden=true;$('tape').hidden=false;valid=true;buttons()
@@ -777,7 +925,7 @@ async function send(b){
  const now=new Date(),name=b.dataset.text;
  if(!ready||(!name&&(busy||!valid)))return;
  if(!name){busy=true;buttons()}
- const payload=name?{text:actionLabel(name)+':\n'+now.toLocaleDateString(printLocale())+'\n'+now.toLocaleTimeString(printLocale()),settings:{label_size:debug&&testProfile?.media&&testProfile.media!=='default'?testProfile.media:'auto',alignment:'center',font_size:50}}:job();
+ const payload=name?{text:actionLabel(name)+':\n'+labelDate(now)+'\n'+now.toLocaleTimeString(printLocale()),settings:{label_size:'auto',alignment:'center',font_size:50}}:job();
  if(name&&!document.hidden){
    clearTimeout(b.resetTimer);b.copies=(b.copies||0)+1;
    if(b.copies>1)b.querySelector('.pair').dataset.series='×'+b.copies;
@@ -787,13 +935,18 @@ async function send(b){
  catch(e){buzz(false);notify(message(e))}finally{if(!name){busy=false;buttons()}}}
 const states={ready:'Готов',no_media:'Нет ленты',cover_open:'Открыта крышка',wrong_media:'Другой носитель',printing:'Печатает',busy:'Очередь занята',error:'Ошибка принтера',unconfigured:'Не настроен'};
 $('probe').onclick=async()=>{
- if(debug)return;
+ if(!canProbe())return;
+ const current=++probeRevision;
  const result=$('result');result.hidden=false;result.textContent=t('Проверяем…');$('probe').disabled=true;
  try{
    const data=await (await api('printer/status',undefined,'POST',AbortSignal.timeout(7000))).json();
+   if(current!==probeRevision||!canProbe())return;
+   if(data.media&&[...$('media').options].some(o=>o.value===data.media)){
+     $('media').value=data.media;indicators();
+   }
+   result.hidden=false;
    result.textContent=t(states[data.status]||'Статус неизвестен')+(data.media?' · '+data.media.replace('x',' × ')+t(' мм'):'');
-   if(data.media&&$('deviceModel').value===lastProfile.deviceModel&&[...$('media').options].some(o=>o.value===data.media)){$('media').value=data.media;indicators()}
- }catch(e){result.textContent=message(e)}finally{$('probe').disabled=false}
+ }catch(e){if(current===probeRevision)result.textContent=message(e)}finally{$('probe').disabled=false}
 };
 const details=$('details');
 // Mobile keyboards may shrink only the visual viewport, leaving dvh unchanged.
@@ -818,7 +971,7 @@ details.addEventListener('focusin',()=>requestAnimationFrame(fitDetails));
 function batchText(){
  const d=new Date($('when').value),hours=Number($('hours').value);
  if(!Number.isFinite(d.getTime()))return '';
- const stamp=date=>date.toLocaleDateString(printLocale())+'\n'+date.toLocaleTimeString(printLocale());
+ const stamp=date=>labelDate(date)+'\n'+date.toLocaleTimeString(printLocale());
  const lines=[$('dish').value.trim(),actionLabel($('actionTitle').textContent)+':',stamp(d)];
  if(hours>0&&hours<=8760)lines.push(printed('Годен до:'),stamp(new Date(d.getTime()+hours*3600000)));
  return lines.filter(Boolean).join('\n');
@@ -838,7 +991,7 @@ function clearProof(){
  proofURL=null;$('proof').hidden=true;$('proof').removeAttribute('src');
 }
 details.addEventListener('close',clearProof);
-function batchJob(text){return {text,settings:{label_size:debug&&testProfile?.media&&testProfile.media!=='default'?testProfile.media:'auto',alignment:'center',font_size:50}}}
+function batchJob(text){return {text,settings:{label_size:'auto',alignment:'center',font_size:50}}}
 function renderBatch(value){
  if(value===proofText)return;
  clearTimeout(proofTimer);proofRequest?.abort();proofText=value;
@@ -851,7 +1004,7 @@ function renderBatch(value){
  proofTimer=setTimeout(async()=>{
   let url;
   try{
-   const blob=await (await api('text/preview',batchJob(value),'POST',signal)).blob();
+   const blob=await (await api('text/preview',previewPayload(batchJob(value)),'POST',signal)).blob();
    if(signal.aborted)return;
    const next=new Image();
    next.src=url=URL.createObjectURL(blob);

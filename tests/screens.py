@@ -103,6 +103,22 @@ with sync_playwright() as pw:
         finally:
             button.evaluate('(button, value) => { button.lastChild.data = value }', suffix)
         expect(button).to_contain_text(suffix)
+        # Local calendar dates must not change with language or UTC offsets.
+        assert page.evaluate("""() => {
+            const d = new Date(2026, 11, 31, 0, 10);
+            return ['iso','uk','us','dot'].map(code=>{
+                document.getElementById('dateFormat').value=code;
+                return labelDate(d);
+            });
+        }""") == ['2026-12-31','31/12/2026','12/31/2026','31.12.2026']
+        page.locator('#settings').click()
+        page.locator('#labelLanguage').select_option('de')
+        page.locator('#dateFormat').select_option('iso')
+        page.locator('#media').select_option('29x90')
+        page.locator('#save').click()
+        page.wait_for_function('document.querySelector("#image").naturalWidth === 306')
+        assert page.evaluate("printed('Приготовлено')") == 'Zubereitet'
+        expect(page.locator('html')).to_have_attribute('lang', lang)
         page.close()
     # Capture the repository card separately from the four mobile screens.
     card = browser.new_page(viewport={'width': 1280, 'height': 640})

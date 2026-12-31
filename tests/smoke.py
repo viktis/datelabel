@@ -28,7 +28,7 @@ def check_ui():
     locales, _ = json.JSONDecoder().raw_decode(script.split('Object.assign(translations,')[1])
     assert len(locales) == 8
     for values in locales.values():
-        assert all(values.get(key) for key in ('Приготовлено', 'Вскрыто', 'Годен до:'))
+        assert all(values.get(key) for key in ('Приготовлено', 'Вскрыто', 'Годен до:', 'Формат даты', 'Открыта крышка', 'Ошибка связи с принтером'))
     assert app.app.version in markup
 
 
@@ -38,6 +38,13 @@ async def check_print():
     cli = subprocess.check_output(['brother_ql_info', 'list-models'], text=True)
     assert set(models) == set(cli.split(':', 1)[1].split())
     assert set(models) == set(re.findall(r'<option(?: selected)?>((?:QL|PT)-[^<]+)</option>', Path('index.html').read_text()))
+    from PIL import Image
+    from io import BytesIO
+    saved = app.profile.model_dump()
+    for model, size, width in [('PT-P700', 'default', 128), ('PT-P900W', 'default', 454), ('QL-720NW', '29x90', 306)]:
+        job = app.PreviewJob(text='Soup', preview_model=model, settings={'label_size': size})
+        assert Image.open(BytesIO(app.preview(job).body)).width == width
+        assert app.profile.model_dump() == saved
     from usb_sink import write_job
     import os
     from types import SimpleNamespace

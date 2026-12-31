@@ -1,5 +1,11 @@
 # Changes / Изменения
 
+## 1.2.0-beta.2 — Preview / Предварительная версия
+
+- Sticky panel controls, keyboard-aware layout, date shortcuts and animated previews. / Закреплённые кнопки, адаптация к клавиатуре, быстрый выбор даты и анимация предпросмотра.
+- 23 experimental profiles, 19 QL media sizes, saved TCP QL printer status and Linux USB output. No USB status or PT-2430PC support. / 23 экспериментальных профиля, 19 размеров QL, статус сохранённого сетевого QL и USB на Linux. Нет статуса по USB и поддержки PT-2430PC.
+- Independent label language and date format; eight additional partial translations. / Отдельный выбор языка этикетки и формата даты, восемь дополнительных частичных переводов.
+
 ## 1.2.0-beta.1 — Preview / Предварительная версия
 
 - Date and shelf-life shortcuts, copy stepper and PNG previews. Set `PREVIEW_ONLY=1` to disable printing, status and profile writes. / Быстрый выбор даты и срока, кнопки количества копий и PNG-предпросмотр. `PREVIEW_ONLY=1` отключает печать, запрос статуса и запись профиля.

@@ -38,7 +38,7 @@ def printer_ip(host):
 
 
 PREVIEW_ONLY = os.getenv('PREVIEW_ONLY') == '1'
-app = FastAPI(title="DateLabel", version="1.2.0-beta.1", docs_url=None, redoc_url=None)
+app = FastAPI(title="DateLabel", version="1.2.0-beta.2", docs_url=None, redoc_url=None)
 printer = asyncio.Lock()
 
 
@@ -50,17 +50,20 @@ class Profile(BaseModel, extra='forbid', strict=True):
     threshold: int = Field(default=70, ge=0, le=100)
 
 
-class PrinterProfile(Profile):
-    transport: Literal['tcp', 'usb'] = 'tcp'
-    media: str = 'default'
-    host: str = ''
-    deviceModel: Literal[
+Model = Literal[
         'QL-500', 'QL-550', 'QL-560', 'QL-570', 'QL-580N',
         'QL-600', 'QL-650TD', 'QL-700', 'QL-710W', 'QL-720NW',
         'QL-800', 'QL-810W', 'QL-820NWB', 'QL-1050', 'QL-1060N',
         'QL-1100', 'QL-1110NWB', 'QL-1115NWB', 'PT-E550W', 'PT-P700',
         'PT-P750W', 'PT-P900W', 'PT-P950NW',
-    ] = 'QL-710W'
+    ]
+
+
+class PrinterProfile(Profile):
+    transport: Literal['tcp', 'usb'] = 'tcp'
+    media: str = 'default'
+    host: str = ''
+    deviceModel: Model = 'QL-710W'
 
 
 profile_path = Path('data/profile.json')
@@ -111,6 +114,10 @@ class Settings(BaseModel):
 class Job(BaseModel):
     text: str = Field(min_length=1, max_length=260)
     settings: Settings = Settings()
+
+
+class PreviewJob(Job):
+    preview_model: Model | None = None
 
 
 def selected(options, requested='auto'):
@@ -246,9 +253,11 @@ def index():
 
 
 @app.post('/api/v1/text/preview')
-def preview(job: Job):
+def preview(job: PreviewJob):
     buffer = io.BytesIO()
-    job_image(job, profile, preview=True).save(buffer, format='PNG')
+    model = getattr(job, 'preview_model', None)
+    options = PrinterProfile(deviceModel=model) if model else profile
+    job_image(job, options, preview=True).save(buffer, format='PNG')
     return Response(buffer.getvalue(), media_type='image/png')
 
 
