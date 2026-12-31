@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+"""Capture mobile UI against a fresh local test container, never a live instance."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+out = Path('dist/screens')
+out.mkdir(parents=True, exist_ok=True)
+base = 'http://127.0.0.1:8080'
+allowed = {('GET', path) for path in ('/?debug=1', '/datelabel.svg', '/api/v1/settings', '/favicon.ico')}
+allowed.add(('POST', '/api/v1/text/preview'))
+
+
+def guard(route):
+    req = route.request
+    if req.url.startswith(base + '/') and (req.method, req.url[len(base):]) in allowed:
+        route.continue_()
+    else:
+        route.abort()
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    for locale, sample in [('en-GB', 'Pumpkin soup\n31 Dec · 14:35'), ('ru-RU', 'Тыквенный суп\n31 декабря · 14:35')]:
+        lang = locale[:2]
+        page = browser.new_page(locale=locale, viewport={'width': 390, 'height': 844},
+                                has_touch=True, is_mobile=True, device_scale_factor=2,
+                                reduced_motion='reduce', color_scheme='light')
+        page.route('**/*', guard)
+        with page.expect_response(base + '/api/v1/settings') as settings:
+            page.goto(base + '/?debug=1')
+        assert settings.value.ok
+        expect(page.locator('html')).to_have_attribute('lang', lang)
+        expect(page.locator('#down')).to_be_in_viewport()
+        page.screenshot(path=out / f'{lang}-quick.png', animations='disabled')
+        page.locator('#down').tap()
+        page.locator('#text').fill(sample)
+        page.locator('#text').blur()
+        page.wait_for_function('document.querySelector("#image").naturalWidth > 0')
+        expect(page.locator('#image')).to_be_in_viewport()
+        page.screenshot(path=out / f'{lang}-editor.png', animations='disabled')
+        page.close()
+    browser.close()

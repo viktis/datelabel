@@ -1,0 +1,386 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: CC-BY-NC-SA-4.0 -->
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DateLabel · Кухня</title>
+<link rel="icon" type="image/svg+xml" sizes="any" href="datelabel.svg">
+<style>
+*{box-sizing:border-box}html{--bg:#f6f5f1;--ink:#252430;--card:white;--muted:#686873;--line:#e4e2df;--soft:#f3f2f5;--accent:#6044ce;--dot:#d6d4dc;color-scheme:light}
+html.dark{--bg:#18171c;--ink:#faf8ff;--card:#232229;--muted:#b6b3c2;--line:#393841;--soft:#302f38;--accent:#b9aaff;--dot:#494751;color-scheme:dark}
+body{margin:auto;padding:0 24px 42px;max-width:1080px;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}button,textarea,select,#host{font:inherit;color:inherit;border:1px solid var(--line);border-radius:13px;background:var(--card);padding:10px 15px}button,select,input{cursor:pointer}button,.row,header,.brand,.pair{display:flex;align-items:center;gap:10px}button{justify-content:center;font-weight:600;transition:transform .15s,box-shadow .15s}button:enabled:hover{box-shadow:0 3px 12px #20174218;transform:translateY(-1px)}button:enabled:active{transform:scale(.98)}button:disabled{opacity:.52;cursor:default}svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.defs{position:absolute;width:0;height:0}.row,header{justify-content:space-between}header{height:86px;border-bottom:1px solid var(--line)}.brand{font-size:22px;font-weight:780;letter-spacing:-1px}.brand img{width:38px;height:38px}.icon{padding:10px}.plain{background:none;border:0;padding:5px;color:var(--muted);font-size:14px}h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,4vw,40px);letter-spacing:-.045em;line-height:1.2}h2{font-size:23px;letter-spacing:-.035em}h3,label,.caption{font-size:14px;font-weight:600}.intro{margin:34px 0 21px}small,p,.muted,time{color:var(--muted);font-size:14px}time{font-variant-numeric:tabular-nums}.intro p{margin-top:6px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.quick{position:relative;overflow:hidden;isolation:isolate;min-height:180px;background:#dcd3ff;color:#272138;border:0;border-radius:23px;padding:24px;display:flex;flex-direction:column;align-items:start;justify-content:space-between}.quick+.quick{background:#ffd9bb;color:#35251e}.quick strong{font-size:clamp(23px,3vw,30px);letter-spacing:-.04em}.quick .pair{font-size:14px;background:#ffffff99;padding:9px 14px;border-radius:30px}.art{position:absolute;right:3%;width:39%;height:91%;top:5%;z-index:-1;stroke-width:3}.quick:hover .art{transform:rotate(4deg)}kbd{font:13px system-ui;border:1px solid #28213635;padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:middle}.panel,dialog{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;color:var(--ink)}.panel{margin-top:22px}.editor{margin-top:18px;gap:28px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}textarea{width:100%;resize:vertical;display:block;min-height:112px;font-size:17px;margin:7px 0 16px}.choices{display:flex;gap:15px}.choices>div:first-child{flex:1.5}.choices>div{flex:1}.seg{display:flex;background:var(--soft);padding:4px;border-radius:13px;margin-top:6px}.seg button{flex:1;background:none;border:0;padding:8px 4px;color:var(--muted);border-radius:10px}.seg [aria-pressed=true]{background:var(--card);color:var(--accent);box-shadow:0 1px 4px #24153014}.primary{background:#6345d5;color:white;border:none;min-height:49px}.preview{display:flex;flex-direction:column;gap:14px}.board{flex:1;min-height:160px;border-radius:15px;background:radial-gradient(var(--dot) 1px,transparent 1px) 0 0/14px 14px,var(--soft);display:grid;place-items:center;padding:18px;text-align:center;overflow:auto;max-height:310px}.tape{background:#ffe465;box-shadow:0 6px 8px #3c2a081c,inset 0 1px #fff8;border-radius:2px;width:min(100%,310px);padding:4.8% 2.5%}.tape img{width:100%;mix-blend-mode:multiply;display:block}.swatch{width:14px;height:14px;background:#ffe465;border-radius:4px}.history{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}#recent{display:flex;gap:8px;overflow:auto;padding:5px 0}#recent button{display:block;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none;font-size:14px;font-weight:500}footer{margin-top:16px}dialog{width:min(460px,95%);max-height:92dvh}dialog::backdrop{background:#12102266;backdrop-filter:blur(4px)}dialog .row{margin-bottom:16px}dialog p{margin:8px 0 18px}dialog input{accent-color:#6443d6;width:20px;height:20px}input[type=range]{width:100%;margin:0}dialog section{padding:18px 0;border-top:1px solid var(--line)}output{color:var(--accent)}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);border-radius:16px;background:var(--ink);color:var(--bg);padding:14px 22px;width:max-content;max-width:92%;box-shadow:0 6px 20px #0002}#error,#warning{color:#c44938}[hidden]{display:none!important}
+@media(max-width:820px){.editor{grid-template-columns:1fr;gap:18px}.quick{padding:17px}.art{width:34%;right:0;top:19%}kbd{display:none}}
+@media(max-width:620px){body{padding:0 14px 30px}header{height:70px}.brand{font-size:20px}.intro{margin:23px 0 16px}time{display:none}.grid{gap:11px}.quick{padding:13px;min-height:184px;justify-content:end;border-radius:18px;align-items:center;gap:6px}.quick strong{font-size:clamp(16px,4.8vw,23px)}.art{width:100%;height:52%;top:3%}.quick .pair{font-size:13px;padding:8px 10px;gap:6px}.panel{padding:16px;margin-top:14px;border-radius:18px}.editor{gap:20px}.choices{gap:10px}.wide{display:none}.preview small{font-size:12px}footer small{font-size:12px}dialog{padding:19px}}
+/* Два экрана. Высота не фиксирована: при увеличении текста можно
+   прокрутить длинную секцию до конца, включая историю и кнопку печати. */
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;padding-bottom:0;overflow:hidden}
+header{flex:none;height:clamp(60px,10dvh,86px)}
+main{flex:1;min-height:0;position:relative;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none}
+main::-webkit-scrollbar{display:none}
+.page{min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;padding:16px 2px max(16px,env(safe-area-inset-bottom));gap:clamp(12px,3dvh,32px)}
+.page>*{flex:none}.intro,.panel,footer{margin:0}#warning:empty{display:none}
+#home .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.quick{min-height:clamp(190px,36dvh,410px)}.quick .art{top:auto;bottom:3%;height:72%;width:51%}
+.quick{touch-action:manipulation}.quick .pair{z-index:1}.quick .pair[data-series]::after{content:attr(data-series);font-variant-numeric:tabular-nums}
+.jump{min-height:46px;align-self:center;color:var(--accent);border-radius:28px;padding-inline:22px}
+#up{align-self:start}#custom{gap:14px}.panel,.editor>*,.choices>div{min-width:0}
+#recent{counter-reset:recent}#recent button:before{counter-increment:recent;content:counter(recent) '. ';color:var(--accent)}
+#count.full{color:var(--accent)}.board{height:clamp(130px,25dvh,300px);flex:1 0 auto;min-height:0;place-items:safe center}
+nav{display:flex;gap:0;margin-left:auto}nav button{border:0;background:none;padding:10px 7px;min-height:42px}nav button:before{content:'';width:9px;height:9px;border-radius:9px;background:var(--dot)}nav [aria-current=true]:before{background:var(--accent);width:21px}
+#toast{pointer-events:none;z-index:3}dialog{overscroll-behavior:contain}
+@media(max-width:820px){.panel{padding:16px}.editor{gap:12px;margin-top:10px}.preview{gap:8px}.board{height:clamp(104px,19dvh,180px);padding:10px}.history{margin-top:10px;padding-top:6px}textarea{height:clamp(84px,15dvh,130px);min-height:74px;margin:4px 0 10px}.quick strong{font-size:clamp(19px,3.5vw,26px)}}
+@media(max-width:620px){#settings{font-size:0;gap:0;padding:10px}header .pair{gap:6px}.quick{justify-content:space-between;align-items:start;padding:16px}.quick .art{width:52%;height:70%;right:1%;bottom:1%}.quick strong{font-size:clamp(18px,5.6vw,26px)}.caption{font-size:13px}.choices{gap:6px}.choices>div:first-child{flex:1.25}h2{font-size:20px}.intro p{font-size:13px}}
+@media(orientation:portrait) and (max-width:820px){#home .grid{grid-template-columns:1fr}.quick{min-height:clamp(132px,26dvh,305px);align-items:start;justify-content:space-between}.quick .art{width:43%;height:88%;bottom:5%}.quick strong{font-size:clamp(19px,5.4vw,32px)}}
+@media(orientation:landscape) and (min-width:560px){.editor{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-height:560px){header{height:52px}.brand img{width:31px;height:31px}.intro p,time,kbd{display:none}h1{font-size:23px}.page,#custom{gap:8px;padding-block:8px}.quick{min-height:clamp(110px,39dvh,210px);padding:12px;align-items:start;justify-content:space-between}.quick strong{font-size:clamp(16px,3vw,23px)}.quick .art{width:40%;height:65%}.jump{padding-block:6px;min-height:38px}.panel{padding:10px}.editor{margin-top:4px;gap:10px}textarea{height:74px;margin-bottom:4px}.board{height:90px}.preview{gap:4px}.caption{font-size:12px}}
+@media(max-width:550px) and (orientation:landscape){.quick{align-items:center}.quick .art{display:none}}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:enabled:hover,button:enabled:active,.quick:hover .art{transform:none}}
+#profile #host{display:block;width:100%;height:auto;cursor:text;margin:8px 0;font-size:16px}
+</style>
+<svg class="defs" aria-hidden="true"><defs>
+<symbol id="printer" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 18H3V8h18v10h-3M6 14h12v7H6zM17 11h1"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+</defs></svg>
+<header><div class="brand"><img src="datelabel.svg" width="38" height="38" alt="">DateLabel</div>
+<nav aria-label="Разделы"><button id="first" aria-label="Быстрая печать" aria-current="true"></button><button id="second" aria-label="Своя этикетка"></button></nav>
+<div class="pair"><button id="theme" class="icon" aria-label="Переключить тему"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></svg></button><button id="settings" aria-label="Настройки"><svg><use href="#sliders"/></svg>Настройки</button></div></header>
+<main id="pages"><section id="home" class="page" aria-label="Быстрая печать"><div class="row intro"><div><h1>Быстрая печать</h1><p>Одно нажатие — этикетка с датой и временем</p></div><time id="clock"></time></div>
+<p id="warning" role="alert"></p>
+<div class="grid">
+<button class="quick" data-text="Приготовлено"><strong>Приготовлено <kbd>1</kbd></strong><span class="pair"><svg><use href="#printer"/></svg>Печатать</span>
+<svg class="art" viewBox="0 0 190 155" aria-hidden="true"><ellipse cx="95" cy="137" rx="70" ry="7" fill="#b8a7ed" stroke="none"/><g transform="rotate(-7 95 90)"><path d="M40 83Q4 66 17 93L42 105M150 83Q186 66 173 93L149 105" fill="#fff9ec"/><path d="M36 73H154L149 117Q147 134 129 134H61Q44 134 41 117Z" fill="#9274ef"/><path d="M48 86 51 111Q52 120 60 121" stroke="#fff9ec" stroke-width="5"/><path d="M36 72Q40 48 95 48T154 72" fill="#fff9ec"/><rect x="31" y="68" width="128" height="10" rx="5" fill="#b39afc"/><rect x="81" y="37" width="28" height="11" rx="5" fill="#9274ef"/><path d="M67 37C54 27 77 24 65 13M97 27Q90 22 98 12M124 39C112 29 135 25 123 15M82 98v5m26-5v5m-20 8q7 8 14 0"/></g></svg></button>
+<button class="quick" data-text="Вскрыто"><strong>Вскрыто <kbd>2</kbd></strong><span class="pair"><svg><use href="#printer"/></svg>Печатать</span>
+<svg class="art" viewBox="0 0 190 155" aria-hidden="true"><ellipse cx="97" cy="139" rx="60" ry="7" fill="#efb790" stroke="none"/><g transform="rotate(8 95 90)"><path d="M61 47V60Q47 69 49 80V126Q49 138 62 138H128Q141 138 141 126V80Q143 69 129 60V47Z" fill="#fff8e6"/><path d="M56 80Q77 68 96 80T134 80V125Q134 131 127 131H63Q56 131 56 125Z" fill="#ff895d"/><rect x="56" y="42" width="78" height="11" rx="5" fill="#fff8e6"/><path d="M66 59h58M67 90v24"/><path d="M67 90v24" stroke="#ffdbac" stroke-width="5"/><circle cx="99" cy="102" r="22" fill="#fff7e6"/><path d="M91 97v4m16-4v4m-13 7q5 5 10 0"/></g><g transform="rotate(-14 84 22)"><rect x="44" y="12" width="80" height="17" rx="6" fill="#ff885a"/><path d="M56 18v5m10-5v5m10-5v5m10-5v5m10-5v5m10-5v5"/></g><path d="m143 18-3 9m20 1-10 7m4 10 11 1"/></svg></button></div>
+<button class="jump" id="down">Своя этикетка <kbd>3</kbd> ↓</button></section>
+<section class="page" id="custom" aria-label="Своя этикетка"><button class="jump" id="up">↑ Быстрая печать</button>
+<section class="panel"><div class="row"><h2>Своя этикетка</h2><button class="plain" id="clear">Очистить</button></div>
+<div class="grid editor"><div><div class="row"><label for="text">Текст</label><small id="count">0 / 150</small></div><textarea id="text" rows="4" maxlength="150" placeholder="Например, Томатный суп"></textarea>
+<div class="choices"><div><div class="caption">Размер шрифта</div><div class="seg" id="sizes"><button>30</button><button aria-pressed="true">50</button><button>70</button><button>90</button></div></div>
+<div><div class="caption">Выравнивание</div><div class="seg" id="align"><button aria-label="Слева"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 10h12M3 15h18M3 20h12"/></svg></button><button aria-pressed="true" aria-label="По центру"><svg viewBox="0 0 24 24"><path d="M3 5h18M6 10h12M3 15h18M6 20h12"/></svg></button></div></div></div></div>
+<div class="preview"><div class="row"><h3 id="previewTitle">Предпросмотр</h3><small class="pair"><span class="swatch"></span>Лента 62 мм</small></div><div class="board"><div class="tape" id="tape" hidden><div id="mock" hidden style="white-space:pre-wrap;overflow-wrap:anywhere;color:#181818;font-weight:700;line-height:1.2"></div><img id="image" alt="Макет текста"></div><p id="hint">Здесь появится ваш текст</p></div><button class="primary" id="print" disabled><svg><use href="#printer"/></svg>Напечатать</button></div></div>
+<div class="history" id="history" hidden><div class="row"><h3>Недавние</h3><button class="plain" id="forget">Удалить историю</button></div><div id="recent"></div></div></section>
+<footer class="row"><small class="pair"><svg><use href="#printer"/></svg><span id="model">Принтер</span> · 300 dpi</small><button class="plain" id="keys">Клавиши</button></footer></section></main>
+<dialog id="help"><div class="row"><h2>Клавиши</h2><button onclick="this.closest('dialog').close()">Закрыть</button></div><p>1 / 2 — печать «Приготовлено» / «Вскрыто»<br>3 — перейти к вводу текста<br>В редакторе вне поля ввода: 1–5 — недавние этикетки<br>Q / W / E / R — размер шрифта<br>A / S — слева / по центру<br>Ctrl или ⌘ + Enter — печать своей этикетки<br>Esc — вернуться к быстрой печати или закрыть окно<br>Удержание кнопки темы — системная тема<br>?debug=1 — тест без печати</p></dialog>
+<dialog id="config"><form id="profile"><div class="row"><h2>Настройки печати</h2><button type="button" class="plain" aria-label="Закрыть" id="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><p id="device" role="status"></p><button type="button" id="retry" hidden>Повторить подключение</button>
+<section><label class="row">Модель<select id="deviceModel"><option>QL-710W</option><option>QL-720NW</option></select></label>
+<label>Адрес принтера<input id="host" placeholder="printer.home.arpa" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="253" aria-describedby="hostHint"></label>
+<small id="hostHint">Локальный IPv4 или DNS-имя без порта. Оставьте пустым, чтобы отключить печать.</small></section>
+<section><label class="row">Сдвиг по горизонтали <output id="mm"></output></label><input type="range" aria-label="Сдвиг в миллиметрах" id="offset" min="-1" max="1" step="0.1"><div class="row"><small>← 1 мм влево</small><small>1 мм вправо →</small></div><small>Сдвигает область печати на головке. На макете текста не виден.</small></section>
+<section><label class="row">Обрезать после печати<input type="checkbox" id="cut"></label><label class="row">Высокое качество<input type="checkbox" id="hq"></label><label class="row">Сглаживание точками (дизеринг)<input type="checkbox" id="dither"></label><div id="binary"><label class="row">Порог чёрного<output id="pct"></output></label><input type="range" aria-label="Порог чёрного" id="threshold" min="0" max="100"></div></section>
+<label class="row">Язык<select id="language"><option value="auto">Как в браузере</option><option value="en">English</option><option value="ru">Русский</option></select></label>
+<label class="row">Тема на этом устройстве<select id="mode"><option value="auto">Системная</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label><p id="scope">Параметры печати общие для всех устройств.</p><p id="error" role="alert"></p><div class="row"><button type="button" id="reset">Сбросить</button><button class="primary" id="save">Сохранить</button></div><small>DateLabel 1.1.0</small></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), text=$('text'), params=new URLSearchParams(location.search), debug=params.get('debug')==='1';
+const quick=[...document.querySelectorAll('.quick')];
+function read(key){try{return localStorage.getItem('label_'+key+'_v1')}catch{}}
+function store(key,value){try{localStorage.setItem('label_'+key+'_v1',value)}catch{}}
+// Capture only original UI strings, never user text or history.
+const translations = {en: {
+  "DateLabel · Кухня": "DateLabel · Kitchen",
+  "Настройки": "Settings",
+  "Быстрая печать": "Quick print",
+  "Одно нажатие — этикетка с датой и временем": "Tap once for a label with the date and time",
+  "Приготовлено": "Prepared",
+  "Печатать": "Print",
+  "Вскрыто": "Opened",
+  "Своя этикетка": "Custom label",
+  "↑ Быстрая печать": "↑ Quick print",
+  "Очистить": "Clear",
+  "Текст": "Text",
+  "Размер шрифта": "Font size",
+  "Выравнивание": "Alignment",
+  "Предпросмотр": "Preview",
+  "Лента 62 мм": "62 mm roll",
+  "Здесь появится ваш текст": "Your text will appear here",
+  "Напечатать": "Print",
+  "Недавние": "Recent",
+  "Удалить историю": "Clear history",
+  "Принтер": "Printer",
+  "Клавиши": "Shortcuts",
+  "Закрыть": "Close",
+  "1 / 2 — печать «Приготовлено» / «Вскрыто»": "1 / 2 — print Prepared / Opened",
+  "3 — перейти к вводу текста": "3 — open the editor",
+  "В редакторе вне поля ввода: 1–5 — недавние этикетки": "Outside the text field: 1–5 — recent labels",
+  "Q / W / E / R — размер шрифта": "Q / W / E / R — font size",
+  "A / S — слева / по центру": "A / S — left / center",
+  "Ctrl или ⌘ + Enter — печать своей этикетки": "Ctrl or ⌘ + Enter — print custom label",
+  "Esc — вернуться к быстрой печати или закрыть окно": "Esc — return to quick print or close dialog",
+  "Удержание кнопки темы — системная тема": "Hold the theme button to use the system theme",
+  "?debug=1 — тест без печати": "?debug=1 — test without printing",
+  "Настройки печати": "Print settings",
+  "Повторить подключение": "Reconnect",
+  "Модель": "Model",
+  "Адрес принтера": "Printer address",
+  "Локальный IPv4 или DNS-имя без порта. Оставьте пустым, чтобы отключить печать.": "Local IPv4 or DNS name without a port. Leave blank to disable printing.",
+  "Сдвиг по горизонтали": "Horizontal offset",
+  "← 1 мм влево": "← 1 mm left",
+  "1 мм вправо →": "1 mm right →",
+  "Сдвигает область печати на головке. На макете текста не виден.": "Shifts the print area on the print head. Not shown in the preview.",
+  "Обрезать после печати": "Cut after printing",
+  "Высокое качество": "High quality",
+  "Сглаживание точками (дизеринг)": "Dithering",
+  "Порог чёрного": "Black threshold",
+  "Язык": "Language",
+  "Как в браузере": "Browser default",
+  "Тема на этом устройстве": "Theme on this device",
+  "Системная": "System",
+  "Светлая": "Light",
+  "Тёмная": "Dark",
+  "Параметры печати общие для всех устройств.": "Printer settings are shared across devices.",
+  "Сбросить": "Reset",
+  "Сохранить": "Save",
+  "Разделы": "Sections",
+  "Переключить тему": "Toggle theme",
+  "Например, Томатный суп": "For example, tomato soup",
+  "Слева": "Left",
+  "По центру": "Center",
+  "Макет текста": "Label layout",
+  "Сдвиг в миллиметрах": "Offset in millimeters",
+  "Системная тема": "System theme",
+  "Не удалось выполнить запрос (": "Request failed (",
+  "Нет связи с бэкендом": "Backend unavailable",
+  "Тестовый режим: печать отключена": "Test mode: printing disabled",
+  " · тест": " · test",
+  "Тестовые настройки печати действуют до обновления страницы.": "Test printer settings last until you reload this page.",
+  " мм": " mm",
+  "Не настроен": "Not configured",
+  "Лента 62 мм · 300 dpi": "62 mm roll · 300 dpi",
+  "Укажите адрес принтера в настройках": "Enter a printer address in Settings",
+  "Подключение к бэкенду…": "Connecting to backend…",
+  "Бэкенд не ответил за 5 секунд": "Backend timed out after 5 seconds",
+  " · Бэкенд недоступен": " · Backend unavailable",
+  ". Откройте настройки для повторной попытки.": ". Open Settings to retry.",
+  "Бэкенд недоступен · локальный тест": "Backend unavailable · local test",
+  ". Параметры печати недоступны.": ". Printer settings unavailable.",
+  "Тестовые настройки применены": "Test settings applied",
+  "Настройки сохранены": "Settings saved",
+  "Очистить недавние этикетки?": "Clear recent labels?",
+  "Сократите текст или уменьшите шрифт": "Shorten the text or reduce the font size",
+  "Примерный вид": "Approximate preview",
+  "Формируем макет…": "Rendering preview…",
+  "Тест: задание не отправлено": "Test: job not sent",
+  "Этикетка": "Label",
+  " — отправлено на принтер": " — sent to printer",
+  "Укажите IPv4 или DNS-имя без протокола и порта": "Enter an IPv4 address or DNS name without protocol or port",
+  "Не удалось найти принтер по этому имени": "Could not resolve printer name",
+  "Укажите адрес принтера в локальной сети": "Enter a printer address on the local network",
+  "Не удалось сохранить профиль принтера": "Could not save printer profile",
+  "Ошибка подготовки задания печати": "Could not prepare print job",
+  "Ошибка связи с принтером": "Printer communication failed",
+  "Принтер не настроен": "Printer not configured",
+  "Принтер занят": "Printer busy",
+  "Проверьте текст этикетки": "Check the label text",
+  "Слишком длинная этикетка": "Label too long",
+  "Требуется авторизация или бэкенд недоступен": "Sign in again or check the backend"
+}};
+const language=$('language');
+language.value=read('language')||'auto';
+let lang,locale;
+function t(key){return translations[lang]?.[key]??key}
+const localized=[];
+const nodes=document.createTreeWalker(document,NodeFilter.SHOW_TEXT);
+while(nodes.nextNode()){
+ const node=nodes.currentNode, raw=node.data, key=raw.trim();
+ if(Object.hasOwn(translations.en,key))localized.push(()=>node.data=raw.replace(key,t(key)));
+}
+for(const attr of ['aria-label','placeholder','alt','data-text']){
+ for(const el of document.querySelectorAll('['+attr+']')){
+  const key=el.getAttribute(attr);
+  localized.push(()=>el.setAttribute(attr,t(key)));
+ }
+}
+function translate(){
+ const preferred=language.value==='auto'?navigator.language:language.value;
+ lang=preferred.startsWith('ru')?'ru':'en';
+ locale=lang==='ru'?'ru-RU':preferred.startsWith('en-')?preferred:'en-GB';
+ document.documentElement.lang=lang;
+ localized.forEach(update=>update());
+}
+translate();
+const system=matchMedia('(prefers-color-scheme: dark)');
+function theme(mode){$('mode').value=mode;document.documentElement.classList.toggle('dark',mode==='dark'||mode==='auto'&&system.matches)}
+theme(read('theme')||'auto');system.onchange=()=>theme(read('theme')||'auto');
+let hold,held=false;
+$('theme').onpointerdown=()=>{
+ held=false;hold=setTimeout(()=>{held=true;store('theme','auto');theme('auto');notify(t('Системная тема'))},600)
+};
+for(const event of ['pointerleave','pointercancel','pointerup'])$('theme').addEventListener(event,()=>clearTimeout(hold));
+$('theme').onclick=e=>{if(held&&e.detail)return;const mode=document.documentElement.classList.contains('dark')?'light':'dark';theme(mode);store('theme',mode)};
+function tick(){$('clock').textContent=new Date().toLocaleString(locale,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+tick();setInterval(tick,1000);
+let timer;
+function notify(msg){clearTimeout(timer);$('toast').textContent=msg;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,3500)}
+async function api(path,body,method='POST',signal){
+ const res=await fetch('/api/v1/'+path,{method,signal,cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(!res.ok){const data=await res.json().catch(()=>({}));throw Error(typeof data.detail==='string'?t(data.detail):t('Не удалось выполнить запрос (')+res.status+')')}
+ if(!res.headers.get('content-type')?.includes(path==='text/preview'?'image/png':'application/json'))throw Error(t('Требуется авторизация или бэкенд недоступен'));
+ return res;
+}
+function message(e){return e.name==='TypeError'||e.name==='SyntaxError'||!e.message?t('Нет связи с бэкендом'):e.message}
+const testStatus=()=>t('Тестовый режим: печать отключена');
+const debugSuffix=document.createTextNode('');
+if(debug){
+ $('warning').textContent=testStatus();
+ $('print').append(debugSuffix);debugSuffix.data=t(' · тест');
+ $('scope').textContent=t('Тестовые настройки печати действуют до обновления страницы.');
+}
+let testProfile;
+let defaults,ready=debug,valid=false,busy=false;
+function buttons(){quick.forEach(b=>b.disabled=!ready);$('print').disabled=!ready||busy||!valid}
+function indicators(){$('mm').textContent=Number($('offset').value).toLocaleString(locale)+t(' мм');$('pct').textContent=$('threshold').value+' %';$('binary').hidden=$('dither').checked}
+function fill(p){for(const [k,v] of Object.entries(p))$(k)[typeof v==='boolean'?'checked':'value']=v;indicators()}
+function displayPrinter(p){
+ lastProfile=p;offlineReason=null;
+ ready=debug||!!p.host;
+ $('model').textContent=p.host?'Brother '+p.deviceModel:t('Не настроен');
+ $('device').textContent=t('Лента 62 мм · 300 dpi');
+ $('warning').textContent=debug?testStatus():ready?'':t('Укажите адрес принтера в настройках');
+ buttons();
+}
+let settingsRequest, lastProfile, offlineReason;
+language.onchange=()=>{
+ store('language',language.value);translate();tick();indicators();
+ $('toast').hidden=true;$('error').textContent='';
+ if(debug){debugSuffix.data=t(' · тест');$('scope').textContent=t('Тестовые настройки печати действуют до обновления страницы.')}
+ if(offlineReason)showOffline(t(offlineReason));
+ else if(lastProfile)displayPrinter(lastProfile);
+ else $('device').textContent=t('Подключение к бэкенду…');
+ preview();
+};
+function showOffline(reason){
+  $('warning').textContent=debug?testStatus()+t(' · Бэкенд недоступен'):reason+t('. Откройте настройки для повторной попытки.');
+  $('device').textContent=debug?t('Бэкенд недоступен · локальный тест'):reason+t('. Параметры печати недоступны.');
+  $('retry').hidden=debug;
+}
+function showProfile(visible){
+ for(const el of $('profile').querySelectorAll('section, #scope, #reset, #save'))el.hidden=!visible;
+ $('save').disabled=!visible;
+}
+async function load(open=false){
+ if(open){
+  $('error').textContent='';
+  if(!$('config').open){$('mode').value=read('theme')||'auto';$('config').showModal()}
+  if(debug){
+   defaults??={offset:-0.5,threshold:70,cut:true,hq:true,dither:true};
+   fill(testProfile??{...defaults,host:"",deviceModel:"QL-710W"});return;
+  }
+  showProfile(false);$('retry').hidden=true;
+  $('device').textContent=t('Подключение к бэкенду…');
+ }
+ settingsRequest?.abort();
+ const request=settingsRequest=new AbortController();
+ const timeout=setTimeout(()=>request.abort(),5000);
+ try{
+  const data=await (await api('settings',undefined,'GET',request.signal)).json();
+  if(request!==settingsRequest)return;
+  defaults=data.defaults;if(debug)testProfile??=data.profile;
+  displayPrinter(data.profile);
+  if(open){fill(data.profile);showProfile(true)}
+ }catch(e){
+  if(request!==settingsRequest)return;
+  ready=debug;
+  const reason=request.signal.aborted?t('Бэкенд не ответил за 5 секунд'):message(e);
+  offlineReason=Object.keys(translations.en).find(k=>t(k)===reason)||reason;
+  showOffline(reason);
+ }finally{clearTimeout(timeout)}
+ buttons();
+}
+$('retry').onclick=()=>load(true);
+$('mode').onchange=()=>{const mode=$('mode').value;theme(mode);store('theme',mode)};
+buttons();load();$('settings').onclick=()=>load(true);$('close').onclick=()=>$('config').close();$('reset').onclick=()=>fill(defaults);$('profile').oninput=indicators;
+$('profile').onsubmit=async e=>{e.preventDefault();if($('save').disabled||$('save').hidden)return;$('save').disabled=true;
+ try{const profile={host:$('host').value.trim(),deviceModel:$('deviceModel').value,offset:+$('offset').value,threshold:+$('threshold').value,cut:$('cut').checked,hq:$('hq').checked,dither:$('dither').checked};if(debug)testProfile=profile;else {await api('settings',profile,'PUT');displayPrinter(profile)}theme($('mode').value);store('theme',$('mode').value);$('config').close();notify(debug?t('Тестовые настройки применены'):t('Настройки сохранены'))}
+ catch(e){$('error').textContent=message(e)}finally{$('save').disabled=false}};
+let historyList=[];try{historyList=JSON.parse(read('history')||'[]').filter(x=>typeof x==='string').slice(0,5)}catch{}
+function historyView(){ $('history').hidden=!historyList.length;$('recent').replaceChildren();for(const item of historyList){const b=document.createElement('button');b.textContent=item;b.onclick=()=>edit(item);$('recent').append(b)}}
+function remember(items){historyList=items;store('history',JSON.stringify(items));historyView()}
+historyView();$('forget').onclick=()=>{if(confirm(t('Очистить недавние этикетки?')))remember([])};
+function edit(value){text.value=value;text.focus();preview()}
+$('clear').onclick=()=>edit('');
+let font=50,alignment='center',delay,controller,url;
+function job(value=text.value){return {text:value,settings:{label_size:'62',font_size:font,alignment}}}
+function preview(){
+ clearTimeout(delay);controller?.abort();valid=false;buttons();const limit={30:260,50:150,70:95,90:60}[font];
+ text.maxLength=limit;$('count').textContent=text.value.length+' / '+limit;
+ $('count').classList.toggle('full',text.value.length>=limit);
+ $('tape').hidden=true;$('hint').hidden=false;
+ if(text.value.length>limit){$('hint').textContent=t('Сократите текст или уменьшите шрифт');return}
+ if(!text.value.trim()){$('hint').textContent=t('Здесь появится ваш текст');return}
+ if(debug){
+   const mock=$('mock');mock.textContent=text.value;mock.style.textAlign=alignment;
+   mock.style.fontSize=font*0.41+'px';mock.hidden=false;$('image').hidden=true;
+   $('previewTitle').textContent=t('Примерный вид');$('hint').hidden=true;$('tape').hidden=false;
+   valid=true;buttons();
+ }
+ $('hint').textContent=t('Формируем макет…');controller=new AbortController();const {signal}=controller;
+ delay=setTimeout(async()=>{try{const blob=await (await api('text/preview',job(),'POST',signal)).blob();if(signal.aborted)return;
+ if(debug&&blob.type!=='image/png')return;
+ $('mock').hidden=true;$('image').hidden=false;$('previewTitle').textContent=t('Предпросмотр');
+ if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('image').src=url;$('hint').hidden=true;$('tape').hidden=false;valid=true;buttons()
+ }catch(e){if(!signal.aborted)$('hint').textContent=message(e)}},220)
+}
+text.oninput=preview;
+for(const group of ['sizes','align']){const list=[...$(group).children];list.forEach((b,i)=>b.onclick=()=>{list.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(group==='sizes')font=+b.textContent;else alignment=i?'center':'left';preview()})}
+function resetSeries(b){clearTimeout(b.resetTimer);b.copies=0;delete b.querySelector('.pair').dataset.series}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)quick.forEach(resetSeries)});
+function buzz(ok){navigator.vibrate?.(ok?25:[40,30,40])}
+async function send(b){
+ const now=new Date(),name=b.dataset.text;
+ if(!ready||(!name&&(busy||!valid)))return;
+ if(!name){busy=true;buttons()}
+ const payload=name?{text:name+':\n'+now.toLocaleDateString(locale)+'\n'+now.toLocaleTimeString(locale),settings:{label_size:'62',alignment:'center',font_size:50}}:job();
+ if(name&&!document.hidden){
+   clearTimeout(b.resetTimer);b.copies=(b.copies||0)+1;
+   if(b.copies>1)b.querySelector('.pair').dataset.series='×'+b.copies;
+   b.resetTimer=setTimeout(()=>resetSeries(b),4000);
+ }
+ try{if(!debug)await api('text/print',payload);buzz(true);notify(debug?t('Тест: задание не отправлено'):(name||t('Этикетка'))+t(' — отправлено на принтер'));if(!name&&!debug)remember([payload.text,...historyList.filter(x=>x!==payload.text)].slice(0,5))}
+ catch(e){buzz(false);notify(message(e))}finally{if(!name){busy=false;buttons()}}}
+for(const b of [...quick,$('print')])b.onclick=()=>send(b);
+$('keys').onclick=()=>$('help').showModal();if(params.has('help'))$('keys').click();
+const pages=$('pages'), custom=$('custom');
+const inEditor=()=>pages.scrollTop>=custom.offsetTop-pages.clientHeight/2;
+function go(editor,focus=false){
+ if(!editor&&custom.contains(document.activeElement))document.activeElement.blur();
+ pages.scrollTo({top:editor?custom.offsetTop:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ if(focus&&!matchMedia('(hover:none) and (pointer:coarse)').matches)text.focus({preventScroll:true});
+}
+$('first').onclick=$('up').onclick=()=>go(false);
+$('second').onclick=()=>go(true);$('down').onclick=()=>go(true,true);
+pages.addEventListener('scroll',()=>{
+ const editor=inEditor();
+ $('first').setAttribute('aria-current',String(!editor));$('second').setAttribute('aria-current',String(editor));
+ if(pages.scrollTop<=1&&document.activeElement===text)text.blur();
+},{passive:true});
+// На сенсорном экране работает нативный snap. На трекпаде не ждём
+// большого смещения, но не перехватываем прокрутку внутри редактора.
+let lastWheel=-Infinity,flipping=false;
+pages.addEventListener('wheel',e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+ const now=performance.now();if(now-lastWheel>180)flipping=false;lastWheel=now;
+ if(flipping){e.preventDefault();return}
+ const inner=e.target.closest('textarea,.board,#recent');
+ if(inner&&inner.scrollHeight>inner.clientHeight)return;
+ const down=e.deltaY>0,top=pages.scrollTop,edge=custom.offsetTop;
+ if(down?top>=edge-1||top+pages.clientHeight<edge-1:top<=1||top>edge+1)return;
+ e.preventDefault();flipping=true;go(down);
+},{passive:false});
+document.addEventListener('keydown',e=>{
+ if(e.repeat||document.querySelector('dialog[open]')||e.isComposing)return;
+ if(e.key==='Escape'){go(false);return}
+ if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&inEditor()){e.preventDefault();$('print').click();return}
+ if(e.target===text||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ if(/^[1-5]$/.test(e.key)){
+   e.preventDefault();const i=Number(e.key)-1;
+   if(inEditor())$('recent').children[i]?.click();
+   else if(i===2)$('down').click();
+   else quick[i]?.click();
+   return;
+ }
+ const map={KeyA:$('align').children[0],KeyS:$('align').children[1]};
+ [...'QWER'].forEach((key,i)=>map['Key'+key]=$('sizes').children[i]);map[e.code]?.click()
+});
+</script></html>
+

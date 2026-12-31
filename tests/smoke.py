@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+"""Run in a fresh container with --network none. Never transmit a job."""
+import asyncio
+import json
+import re
+from pathlib import Path
+from unittest.mock import patch
+
+import app
+
+
+def check_ui():
+    html = Path('index.html').read_text()
+    translations, _ = json.JSONDecoder().raw_decode(html.split('const translations = {en: ')[1])
+    markup, script = html.split('<script>')
+    strings = re.findall(r'>([^<>]+)<', markup.split('</style>')[-1])
+    strings += re.findall(r'(?:aria-label|alt|placeholder|data-text)="([^"]+)"', markup)
+    strings += re.findall(r"'([^'\n]*[а-яА-Я][^'\n]*)'", script.split('const language=')[1])
+    for path in ('app.py', 'label.py'):
+        strings += re.findall(r"HTTPException\(\d+, '([^']+)'", Path(path).read_text())
+    for text in strings:
+        if re.search('[а-яА-Я]', text) and text.strip() != 'Русский':
+            assert text in translations or text.strip() in translations, text
+    assert app.app.version in markup
+
+
+async def check_print():
+    assert not app.profile_path.exists() and not app.profile.host, 'Use an empty test container'
+    for model, text in [('QL-710W', 'Приготовлено'), ('QL-720NW', 'Opened')]:
+        profile = app.PrinterProfile(host='10.0.0.2', deviceModel=model)
+        await app.save_profile(profile)
+        assert app.PrinterProfile.model_validate_json(app.profile_path.read_text()) == profile
+        job = app.Job(text=text + ':\n31.12.2026\n14:35:12')
+        assert app.preview(job).body.startswith(b'\x89PNG')
+        with patch('app.socket.create_connection') as connect:
+            await app.print_label(job)
+            connect.return_value.__enter__.return_value.sendall.assert_called_once()
+
+
+check_ui()
+asyncio.run(check_print())
+print('OK')

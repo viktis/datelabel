@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+.env
+.reference/
+brother_ql_app/
+.buildx/
+.DS_Store
+__pycache__/
+
+# Private deployments, runtime state and generated archives
+/docker-compose.yml
+/brother-ql-app-compose.yml
+/nginx.conf
+/data/
+/dist/
+.env.*
+!.env.example
+*.pem
+*.key
+
+/profile-backup*.json
+
+# Original photos and local previews
+/photos/
+/preview.png

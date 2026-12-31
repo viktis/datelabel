@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+name: DateLabel checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate public source package and documentation links
+        run: python3 tests/release.py --zip
+      - name: Build and test without a printer
+        run: sh tests/check.sh
+      - name: Check mobile screens in English and Russian
+        if: runner.arch == 'X64'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser"
+          source "$RUNNER_TEMP/browser/bin/activate"
+          pip install playwright==1.56.0
+          playwright install --with-deps chromium
+          docker run -d --name demo -p 127.0.0.1:8080:8080 datelabel:smoke
+          trap 'docker rm -f demo' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/api/v1/settings >/dev/null
+          python tests/screens.py
+      - uses: actions/upload-artifact@v4
+        if: runner.arch == 'X64'
+        with:
+          name: mobile-screens
+          path: dist/screens/*.png
+          if-no-files-found: error
