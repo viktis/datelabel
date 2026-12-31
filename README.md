@@ -61,7 +61,7 @@ The default binding is loopback only. For a trusted LAN, copy `.env.example` to 
 
 ## Printing and preferences
 
-Choose the interface and label languages separately: English, Russian, German, French, Spanish, Italian, Portuguese, Dutch, Polish or Ukrainian. The eight new translations fall back to English for some messages. Dates follow the label language unless you select a fixed format (for example, 2026-12-31). Language, theme and recent custom text stay in browser storage. Clear history on shared devices. Hold the theme button for system mode. Open Shortcuts on the second screen for keyboard controls.
+Choose the interface and label languages separately: English, Russian, German, French, Spanish, Italian, Portuguese, Dutch, Polish or Ukrainian. Dates follow the label language unless you select a fixed format (for example, 2026-12-31). Language, theme and recent custom text stay in browser storage. Clear history on shared devices. Hold the theme button for system mode. Open Shortcuts on the second screen for keyboard controls.
 
 The shared profile lives in `/app/data/profile.json` on the `profile` volume. `PRINTER_HOST` and `PRINTER_MODEL` only seed an unsaved profile. `PRINTER_PORT` always sets the transport port. Only RFC 1918 IPv4 destinations are supported. Reset restores print parameters, not the address or model. The preview shows layout, not physical feed, calibration or dithering. Offset defaults to −0.5 mm; adjust in 0.1 mm steps if needed. Disable dithering to set a black threshold.
 

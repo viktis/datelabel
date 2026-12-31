@@ -1,5 +1,11 @@
 # Changes / Изменения
 
+## 1.2.0 — 2026-12-31
+
+- Hold for custom dates, expiry, copies and a live preview. Install on your home screen. / Удерживайте карточку для выбора даты, срока и копий с предпросмотром. Доступна установка на домашний экран.
+- Ten UI and label languages, independent date formats. / Десять языков интерфейса и этикеток, отдельный выбор формата даты.
+- Experimental: 23 profiles, 19 QL media formats, network QL status and Linux USB output. No physical tests for this version. PT-2430PC not supported. / Экспериментально: 23 профиля, 19 форматов QL, статус сетевых QL и USB на Linux. Версия проверена без физической печати. PT-2430PC не поддерживается.
+
 ## 1.2.0-beta.2 — Preview / Предварительная версия
 
 - Sticky panel controls, keyboard-aware layout, date shortcuts and animated previews. / Закреплённые кнопки, адаптация к клавиатуре, быстрый выбор даты и анимация предпросмотра.

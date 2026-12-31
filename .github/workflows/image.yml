@@ -1,11 +1,11 @@
-name: Kitchen image 1.1.0
+name: Kitchen image 1.2.0
 on: workflow_dispatch
 permissions:
   contents: read
   packages: write
 env:
   IMAGE: ghcr.io/viktis/datelabel
-  REV: 92a40ac762e5c6002a85de826484e037ca30edb1
+  REV: refs/tags/v1.2.0
 jobs:
   build:
     if: github.repository == 'viktis/datelabel' && github.ref == 'refs/heads/main'
@@ -33,7 +33,7 @@ jobs:
           sh tests/check.sh
           docker buildx build --platform linux/${{ matrix.arch }} --sbom=true --push \
             --label org.opencontainers.image.source=https://github.com/viktis/datelabel \
-            --label org.opencontainers.image.version=1.1.0 --label org.opencontainers.image.revision=$REV \
+            --label org.opencontainers.image.version=1.2.0 --label org.opencontainers.image.revision=$(git rev-parse HEAD) \
             -t "$IMAGE:ci-$GITHUB_RUN_ID-${{ matrix.arch }}" .
           docker run --pull always --rm --network none -v "$PWD/tests/smoke.py:/app/smoke.py:ro" "$IMAGE:ci-$GITHUB_RUN_ID-${{ matrix.arch }}" python smoke.py
   publish:
@@ -46,5 +46,5 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - run: |
-          docker buildx imagetools create -t "$IMAGE:1.1.0" "$IMAGE:ci-$GITHUB_RUN_ID-amd64" "$IMAGE:ci-$GITHUB_RUN_ID-arm64"
-          docker buildx imagetools inspect "$IMAGE:1.1.0"
+          docker buildx imagetools create -t "$IMAGE:1.2.0" "$IMAGE:ci-$GITHUB_RUN_ID-amd64" "$IMAGE:ci-$GITHUB_RUN_ID-arm64"
+          docker buildx imagetools inspect "$IMAGE:1.2.0"

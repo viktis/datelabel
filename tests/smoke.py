@@ -28,6 +28,7 @@ def check_ui():
     locales, _ = json.JSONDecoder().raw_decode(script.split('Object.assign(translations,')[1])
     assert len(locales) == 8
     for values in locales.values():
+        assert values.keys() == translations.keys() and all(values.values())
         assert all(values.get(key) for key in ('Приготовлено', 'Вскрыто', 'Годен до:', 'Формат даты', 'Открыта крышка', 'Ошибка связи с принтером'))
     assert app.app.version in markup
 

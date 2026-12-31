@@ -112,6 +112,10 @@ with sync_playwright() as pw:
             });
         }""") == ['2026-12-31','31/12/2026','12/31/2026','31.12.2026']
         page.locator('#settings').click()
+        for code in ('de','fr','es','it','pt','nl','pl','uk',lang):
+            page.locator('#language').select_option(code)
+            expect(page.locator('html')).to_have_attribute('lang',code)
+            assert page.locator('#config').evaluate('e=>e.scrollWidth<=e.clientWidth+1'), code
         page.locator('#labelLanguage').select_option('de')
         page.locator('#dateFormat').select_option('iso')
         page.locator('#media').select_option('29x90')

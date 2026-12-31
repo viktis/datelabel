@@ -38,7 +38,7 @@ def printer_ip(host):
 
 
 PREVIEW_ONLY = os.getenv('PREVIEW_ONLY') == '1'
-app = FastAPI(title="DateLabel", version="1.2.0-beta.2", docs_url=None, redoc_url=None)
+app = FastAPI(title="DateLabel", version="1.2.0", docs_url=None, redoc_url=None)
 printer = asyncio.Lock()
 
 

@@ -15,7 +15,7 @@
 <section><h2 data-ru="От принтера до холодильника">From the printer to the fridge</h2><p data-ru="Та самая наклейка с принтера — на крышке контейнера. А на коробке пасты — дата вскрытия.">Follow the yellow label from the printer to the container lid. The pasta box shows the other shortcut: Opened.</p>
 <div class="photos"><img src="images/printer.jpg" alt="Brother QL-710W"><img src="images/prepared.jpg" alt="Prepared" data-alt="Приготовлено"><img src="images/opened.jpg" alt="Opened" data-alt="Вскрыто"></div></section>
 <section id="install"><h2 data-ru="Один контейнер Docker">One Docker container</h2><p data-ru="Проверено на Raspberry Pi 4 и сетевом Brother QL-710W с непрерывной лентой 62 мм. Для QL-720NW пока есть только программные тесты.">Tested on a Raspberry Pi 4 with a networked Brother QL-710W and 62 mm continuous tape. QL-720NW support has only been tested in simulation.</p>
-<pre><code>git clone --branch v1.1.0 --depth 1 https://github.com/viktis/datelabel.git
+<pre><code>git clone --branch v1.2.0 --depth 1 https://github.com/viktis/datelabel.git
 cd datelabel
 docker compose -f compose.public.yaml up -d --build</code></pre>
 <p data-ru="На компьютере с Docker откройте http://localhost:8080 и укажите адрес принтера в настройках. Для доступа с телефона настройте локальную сеть по инструкции. Встроенной авторизации нет — не открывайте порт в интернет.">Open http://localhost:8080 on the Docker host and enter your printer address in Settings. For phone access, follow the LAN instructions. There’s no built-in authentication — keep the port off the public internet.</p>
