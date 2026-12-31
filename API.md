@@ -30,7 +30,9 @@ PUT the full `profile` object from GET, not the wrapper. Omitted print parameter
 {"host":"","deviceModel":"QL-710W","offset":-0.5,"cut":true,"hq":true,"dither":true,"threshold":70}
 ```
 
-`deviceModel`: QL-710W, QL-720NW. `offset`: −1…1 mm. `threshold`: 0…100 %.
+`label_size`: `auto` (model default, not roll detection), `62` (QL), `pt24` (PT-E550W/P700/P750W), `pt36` (PT-P900W/P950NW). Несовместимый размер / incompatible size: HTTP 422.
+
+`deviceModel`: QL-500, QL-550, QL-560, QL-570, QL-580N, QL-600, QL-650TD, QL-700, QL-710W, QL-720NW, QL-800, QL-810W, QL-820NWB, QL-1050, QL-1060N, QL-1100, QL-1110NWB, QL-1115NWB, PT-E550W, PT-P700, PT-P750W, PT-P900W, PT-P950NW. `offset`: −1…1 mm. `threshold`: 0…100 %.
 
 Errors / Ошибки: `422` invalid input / неверные данные; `500` profile storage / запись профиля; `502` job preparation or printer connection / подготовка задания или связь с принтером; `503` busy or unconfigured / занят или не настроен. JSON `detail` may be a string or validation array. Backend messages are not localized; the UI translates known errors. / `detail` — строка или массив ошибок валидации. Известные сообщения переводит интерфейс.
 

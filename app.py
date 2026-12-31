@@ -9,7 +9,7 @@ from ipaddress import IPv4Address, IPv4Network
 from pathlib import Path
 from typing import Literal
 
-from label import raster, render
+from label import layout, raster, render
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
@@ -50,7 +50,13 @@ class Profile(BaseModel, extra='forbid', strict=True):
 
 class PrinterProfile(Profile):
     host: str = ''
-    deviceModel: Literal['QL-710W', 'QL-720NW'] = 'QL-710W'
+    deviceModel: Literal[
+        'QL-500', 'QL-550', 'QL-560', 'QL-570', 'QL-580N',
+        'QL-600', 'QL-650TD', 'QL-700', 'QL-710W', 'QL-720NW',
+        'QL-800', 'QL-810W', 'QL-820NWB', 'QL-1050', 'QL-1060N',
+        'QL-1100', 'QL-1110NWB', 'QL-1115NWB', 'PT-E550W', 'PT-P700',
+        'PT-P750W', 'PT-P900W', 'PT-P950NW',
+    ] = 'QL-710W'
 
 
 profile_path = Path('data/profile.json')
@@ -89,7 +95,7 @@ async def save_profile(value: PrinterProfile):
 
 
 class Settings(BaseModel):
-    label_size: Literal['62'] = '62'
+    label_size: Literal['62', 'pt24', 'pt36', 'auto'] = 'auto'
     alignment: Literal['left', 'center'] = 'center'
     font_size: Literal[30, 50, 70, 90] = 50
 
@@ -99,8 +105,14 @@ class Job(BaseModel):
     settings: Settings = Settings()
 
 
+def job_image(job, model):
+    if job.settings.label_size not in ('auto', layout(model)[0]):
+        raise HTTPException(422, 'Размер не соответствует модели принтера')
+    return render(job, model)
+
+
 def send(job, options):
-    data = raster(render(job), options.deviceModel, options)
+    data = raster(job_image(job, options.deviceModel), options.deviceModel, options)
     try:
         with socket.create_connection((printer_ip(options.host), PORT), timeout=5) as connection:
             connection.sendall(data)
@@ -157,6 +169,8 @@ async def printer_status():
     host = profile.host
     if not host:
         return {'status': 'unconfigured'}
+    if profile.deviceModel.startswith('PT-'):
+        return {'status': 'unknown'}
     if printer.locked():
         return {'status': 'busy'}
     async with printer:
@@ -189,7 +203,7 @@ def index():
 @app.post('/api/v1/text/preview')
 def preview(job: Job):
     buffer = io.BytesIO()
-    render(job).save(buffer, format='PNG')
+    job_image(job, profile.deviceModel).save(buffer, format='PNG')
     return Response(buffer.getvalue(), media_type='image/png')
 
 

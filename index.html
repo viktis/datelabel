@@ -90,7 +90,7 @@ nav{display:flex;gap:0;margin-left:auto}nav button{border:0;background:none;padd
 <div class="grid editor"><div><div class="row"><label for="text">Текст</label><small id="count">0 / 150</small></div><textarea id="text" rows="4" maxlength="150" placeholder="Например, Томатный суп"></textarea>
 <div class="choices"><div><div class="caption">Размер шрифта</div><div class="seg" id="sizes"><button>30</button><button aria-pressed="true">50</button><button>70</button><button>90</button></div></div>
 <div><div class="caption">Выравнивание</div><div class="seg" id="align"><button aria-label="Слева"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 10h12M3 15h18M3 20h12"/></svg></button><button aria-pressed="true" aria-label="По центру"><svg viewBox="0 0 24 24"><path d="M3 5h18M6 10h12M3 15h18M6 20h12"/></svg></button></div></div></div></div>
-<div class="preview"><div class="row"><h3 id="previewTitle">Предпросмотр</h3><small class="pair"><span class="swatch"></span>Лента 62 мм</small></div><div class="board"><div class="tape" id="tape" hidden><div id="mock" hidden style="white-space:pre-wrap;overflow-wrap:anywhere;color:#181818;font-weight:700;line-height:1.2"></div><img id="image" alt="Макет текста"></div><p id="hint">Здесь появится ваш текст</p></div><button class="primary" id="print" disabled><svg><use href="#printer"/></svg>Напечатать</button></div></div>
+<div class="preview"><div class="row"><h3 id="previewTitle">Предпросмотр</h3><small class="pair"><span class="swatch"></span><span id="roll">Лента 62 мм</span></small></div><div class="board"><div class="tape" id="tape" hidden><div id="mock" hidden style="white-space:pre-wrap;overflow-wrap:anywhere;color:#181818;font-weight:700;line-height:1.2"></div><img id="image" alt="Макет текста"></div><p id="hint">Здесь появится ваш текст</p></div><button class="primary" id="print" disabled><svg><use href="#printer"/></svg>Напечатать</button></div></div>
 <div class="history" id="history" hidden><div class="row"><h3>Недавние</h3><button class="plain" id="forget">Удалить историю</button></div><div id="recent"></div></div></section>
 <footer class="row"><small class="pair"><svg><use href="#printer"/></svg><span id="model">Принтер</span> · 300 dpi</small><button class="plain" id="keys">Клавиши</button></footer></section></main>
 <dialog id="details" aria-labelledby="actionTitle"><form id="batch">
@@ -106,7 +106,7 @@ nav{display:flex;gap:0;margin-left:auto}nav button{border:0;background:none;padd
 </form></dialog>
 <dialog id="help"><div class="row"><h2>Клавиши</h2><button onclick="this.closest('dialog').close()">Закрыть</button></div><p>1 / 2 — печать «Приготовлено» / «Вскрыто»<br>3 — перейти к вводу текста<br>В редакторе вне поля ввода: 1–5 — недавние этикетки<br>Q / W / E / R — размер шрифта<br>A / S — слева / по центру<br>Ctrl или ⌘ + Enter — печать своей этикетки<br>Esc — вернуться к быстрой печати или закрыть окно<br>Удержание кнопки темы — системная тема<br>?debug=1 — тест без печати</p></dialog>
 <dialog id="config"><form id="profile"><div class="row"><h2>Настройки печати</h2><button type="button" class="plain" aria-label="Закрыть" id="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><p id="device" role="status"></p><button type="button" hidden id="probe">Проверить сохранённый принтер</button><p hidden role="status" id="result"></p><button type="button" id="retry" hidden>Повторить подключение</button>
-<section><label class="row">Модель<select id="deviceModel"><option>QL-710W</option><option>QL-720NW</option></select></label>
+<section><label class="row">Модель<select id="deviceModel"><option>QL-500</option><option>QL-550</option><option>QL-560</option><option>QL-570</option><option>QL-580N</option><option>QL-600</option><option>QL-650TD</option><option>QL-700</option><option selected>QL-710W</option><option>QL-720NW</option><option>QL-800</option><option>QL-810W</option><option>QL-820NWB</option><option>QL-1050</option><option>QL-1060N</option><option>QL-1100</option><option>QL-1110NWB</option><option>QL-1115NWB</option><option>PT-E550W</option><option>PT-P700</option><option>PT-P750W</option><option>PT-P900W</option><option>PT-P950NW</option></select></label>
 <label>Адрес принтера<input id="host" placeholder="printer.home.arpa" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="253" aria-describedby="hostHint"></label>
 <small id="hostHint">Локальный IPv4 или DNS-имя без порта. Оставьте пустым, чтобы отключить печать.</small></section>
 <section><label class="row">Сдвиг по горизонтали <output id="mm"></output></label><input type="range" aria-label="Сдвиг в миллиметрах" id="offset" min="-1" max="1" step="0.1"><div class="row"><small>← 1 мм влево</small><small>1 мм вправо →</small></div><small>Сдвигает область печати на головке. На макете текста не виден.</small></section>
@@ -132,6 +132,7 @@ const translations = {en: {
   "Годен до:": "Use by:",
   "Проверить сохранённый принтер": "Check saved printer",
   "Проверяем…": "Checking…",
+  "Размер не соответствует модели принтера": "Media size does not match the printer model",
   "Готов · 62 мм": "Ready · 62 mm",
   "Нет ленты": "No media",
   "Открыта крышка": "Cover open",
@@ -293,14 +294,20 @@ if(debug){
 let testProfile;
 let defaults,ready=debug,valid=false,busy=false;
 function buttons(){quick.forEach(b=>b.disabled=!ready);$('print').disabled=!ready||busy||!valid}
-function indicators(){$('mm').textContent=Number($('offset').value).toLocaleString(locale)+t(' мм');$('pct').textContent=$('threshold').value+' %';$('binary').hidden=$('dither').checked}
+function indicators(){
+ const m=$('deviceModel').value;
+ $('offset').disabled=m.startsWith('PT-');$('cut').disabled=m==='QL-500';
+$('mm').textContent=Number($('offset').value).toLocaleString(locale)+t(' мм');$('pct').textContent=$('threshold').value+' %';$('binary').hidden=$('dither').checked}
 function fill(p){for(const [k,v] of Object.entries(p))$(k)[typeof v==='boolean'?'checked':'value']=v;indicators()}
 function displayPrinter(p){
- $('probe').hidden=debug||!p.host; $('result').hidden=true;
+ const pt=p.deviceModel.startsWith('PT-');
+ $('probe').hidden=debug||!p.host||pt; $('result').hidden=true;
  lastProfile=p;offlineReason=null;
  ready=debug||!!p.host;
  $('model').textContent=p.host?'Brother '+p.deviceModel:t('Не настроен');
- $('device').textContent=t('Лента 62 мм · 300 dpi');
+ const tape=(['PT-P900W','PT-P950NW'].includes(p.deviceModel)?36:24)+t(' мм');
+ $('device').textContent=pt?tape:t('Лента 62 мм · 300 dpi');
+ $('roll').textContent=pt?tape:t('Лента 62 мм');
  $('warning').textContent=debug?testStatus():ready?'':t('Укажите адрес принтера в настройках');
  buttons();
 }
@@ -357,7 +364,7 @@ $('retry').onclick=()=>load(true);
 $('mode').onchange=()=>{const mode=$('mode').value;theme(mode);store('theme',mode)};
 buttons();load();$('settings').onclick=()=>load(true);$('close').onclick=()=>$('config').close();$('reset').onclick=()=>fill(defaults);$('profile').oninput=indicators;
 $('profile').onsubmit=async e=>{e.preventDefault();if($('save').disabled||$('save').hidden)return;$('save').disabled=true;
- try{const profile={host:$('host').value.trim(),deviceModel:$('deviceModel').value,offset:+$('offset').value,threshold:+$('threshold').value,cut:$('cut').checked,hq:$('hq').checked,dither:$('dither').checked};if(debug)testProfile=profile;else {await api('settings',profile,'PUT');displayPrinter(profile)}theme($('mode').value);store('theme',$('mode').value);$('config').close();notify(debug?t('Тестовые настройки применены'):t('Настройки сохранены'))}
+ try{const profile={host:$('host').value.trim(),deviceModel:$('deviceModel').value,offset:+$('offset').value,threshold:+$('threshold').value,cut:$('cut').checked,hq:$('hq').checked,dither:$('dither').checked};if(debug)testProfile=profile;else {await api('settings',profile,'PUT');displayPrinter(profile);preview()}theme($('mode').value);store('theme',$('mode').value);$('config').close();notify(debug?t('Тестовые настройки применены'):t('Настройки сохранены'))}
  catch(e){$('error').textContent=message(e)}finally{$('save').disabled=false}};
 let historyList=[];try{historyList=JSON.parse(read('history')||'[]').filter(x=>typeof x==='string').slice(0,5)}catch{}
 function historyView(){ $('history').hidden=!historyList.length;$('recent').replaceChildren();for(const item of historyList){const b=document.createElement('button');b.textContent=item;b.onclick=()=>edit(item);$('recent').append(b)}}
@@ -366,7 +373,7 @@ historyView();$('forget').onclick=()=>{if(confirm(t('Очистить недав
 function edit(value){text.value=value;text.focus();preview()}
 $('clear').onclick=()=>edit('');
 let font=50,alignment='center',delay,controller,url;
-function job(value=text.value){return {text:value,settings:{label_size:'62',font_size:font,alignment}}}
+function job(value=text.value){return {text:value,settings:{label_size:'auto',font_size:font,alignment}}}
 function preview(){
  clearTimeout(delay);controller?.abort();valid=false;buttons();const limit={30:260,50:150,70:95,90:60}[font];
  text.maxLength=limit;$('count').textContent=text.value.length+' / '+limit;
@@ -396,7 +403,7 @@ async function send(b){
  const now=new Date(),name=b.dataset.text;
  if(!ready||(!name&&(busy||!valid)))return;
  if(!name){busy=true;buttons()}
- const payload=name?{text:name+':\n'+now.toLocaleDateString(locale)+'\n'+now.toLocaleTimeString(locale),settings:{label_size:'62',alignment:'center',font_size:50}}:job();
+ const payload=name?{text:name+':\n'+now.toLocaleDateString(locale)+'\n'+now.toLocaleTimeString(locale),settings:{label_size:'auto',alignment:'center',font_size:50}}:job();
  if(name&&!document.hidden){
    clearTimeout(b.resetTimer);b.copies=(b.copies||0)+1;
    if(b.copies>1)b.querySelector('.pair').dataset.series='×'+b.copies;
@@ -456,7 +463,7 @@ function clearProof(){
  proofURL=null;$('proof').hidden=true;$('proof').removeAttribute('src');
 }
 details.addEventListener('close',clearProof);
-function batchJob(text){return {text,settings:{label_size:'62',alignment:'center',font_size:50}}}
+function batchJob(text){return {text,settings:{label_size:'auto',alignment:'center',font_size:50}}}
 function renderBatch(value){
  if(value===proofText)return;
  clearTimeout(proofTimer);proofRequest?.abort();proofText=value;

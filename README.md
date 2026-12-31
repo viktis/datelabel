@@ -39,7 +39,7 @@ Quick labels use the moment you tap. Custom labels print only the text you enter
 
 ## Hardware
 
-One network printer per instance, TCP 9100, 62 mm continuous monochrome media, 300 dpi. Physical output verified on a Brother QL-710W with yellow film and Raspberry Pi 4 (64-bit Linux) on versions 1.0.0 and 1.1.0. QL-720NW has simulated transport tests only. USB and die-cut rolls are not supported.
+Experimental in 1.2: all 18 QL and 5 P-touch profiles from brother-ql-inventree 1.3. QL: 62 mm continuous monochrome tape. PT-E550W/P700/P750W: 24 mm; PT-P900W/P950NW: 36 mm. No PT status or offset adjustment. Model defaults do not detect the roll. TCP 9100 only: USB printers require a compatible raw print server. No direct USB or die-cut support. Only QL-710W was physically tested (1.0.0 and 1.1.0). Please report the model, tape and connection in Issues.
 
 Hold a quick action (or use Shift+1 / Shift+2) to set a local date and time, optional name, shelf life in hours and 1–10 copies. Keep the page open until all copies are sent. The first failure stops the batch without retrying. Settings can request status from the saved printer (experimental). Install from your browser over HTTPS for a standalone window. A connection is still required.
 

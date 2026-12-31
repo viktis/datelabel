@@ -31,7 +31,18 @@ def wrap(text, font):
         yield line
 
 
-def render(job):
+def layout(model):
+    # CLI media id, bytes per raster row, minimum feed-axis pixels
+    if model in ('PT-P900W', 'PT-P950NW'):
+        return 'pt36', 70, 57
+    if model.startswith('PT-'):
+        return 'pt24', 16, 31
+    if model.startswith('QL-1'):
+        return '62', 162, 295 if model.startswith('QL-10') else 301
+    return '62', 90, 295 if model in ('QL-500', 'QL-550', 'QL-560', 'QL-650TD') else 150
+
+
+def render(job, model='QL-710W'):
     text = job.text.rstrip().replace('\r\n', '\n').replace('\r', '\n')
     if not text or '\x00' in text:
         raise HTTPException(422, 'Проверьте текст этикетки')
@@ -51,35 +62,48 @@ def render(job):
         left, _, right, _ = draw.textbbox((0, 0), line, font=font)
         x = (WIDTH - (right - left)) // 2 if job.settings.alignment == 'center' else PAD
         draw.text((x, PAD + i * step), line, font=font, fill='black')
+    media, _, minimum = layout(model)
+    if media.startswith('pt'):
+        # Text runs along the cassette, not across the narrow print head.
+        width = 128 if media == 'pt24' else 454
+        scale = width / height
+        if scale * size < 12:
+            raise HTTPException(422, 'Слишком длинная этикетка')
+        return image.resize((round(WIDTH * scale), width), Image.Resampling.LANCZOS).transpose(Image.Transpose.ROTATE_90)
+    if height < minimum and model not in ('QL-710W', 'QL-720NW'):
+        padded = Image.new('RGB', (WIDTH, minimum), 'white')
+        padded.paste(image, (0, (minimum - height) // 2))
+        return padded
     return image
 
 
-def calibrated(data, height, dx):
-    # Both supported QLs use 720-dot reversed scan lines on uncompressed tape.
+def calibrated(data, height, dx, row_bytes=90, pt=False):
+    header = b'G' + row_bytes.to_bytes(2, 'little') if pt else bytes((0x67, 0, row_bytes))
     # Shift after dithering to retain ink beyond the nominal 696-dot area.
-    row_size = 3 + 90
+    row_size = 3 + row_bytes
     start = len(data) - 1 - height * row_size
     if start <= 0 or data[-1] != 0x1a:
         raise ValueError('Invalid Brother print stream')
     out = bytearray(data)
     for i in range(start, len(data) - 1, row_size):
-        if data[i:i+3] != b'g\x00\x5a':
+        if data[i:i+3] != header:
             raise ValueError('Unexpected Brother raster format')
         if dx:
             row = int.from_bytes(data[i+3:i+row_size], 'big')
             shifted = row << dx if dx > 0 else row >> -dx
-            out[i+3:i+row_size] = shifted.to_bytes(90, 'big')
+            out[i+3:i+row_size] = shifted.to_bytes(row_bytes, 'big')
     return bytes(out)
 
 
 def raster(image, model, options):
-    cmd = ['brother_ql_create', '-m', model, '-s', '62', '-r', '0',
+    media, row_bytes, _ = layout(model)
+    cmd = ['brother_ql_create', '-m', model, '-s', media, '-r', '0',
            '-t', str(options.threshold)]
     if options.dither:
         cmd.append('--dither')
     if not options.hq:
         cmd.append('--lq')
-    if not options.cut:
+    if not options.cut or model == 'QL-500':
         cmd.append('--no-cut')
     try:
         with NamedTemporaryFile(suffix='.png') as png:
@@ -89,6 +113,7 @@ def raster(image, model, options):
                                     check=True, timeout=8)
         # At 100% without dithering even the head margins become solid black.
         dx = 0 if not options.dither and options.threshold == 100 else round(options.offset * 300 / 25.4)
-        return calibrated(result.stdout, image.height, dx)
+        pt = media.startswith('pt')
+        return calibrated(result.stdout, image.height, 0 if pt else dx, row_bytes, pt)
     except (OSError, subprocess.SubprocessError, ValueError, OverflowError) as exc:
         raise HTTPException(502, 'Ошибка подготовки задания печати') from exc
