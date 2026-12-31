@@ -74,7 +74,7 @@ nav{display:flex;gap:0;margin-left:auto}nav button{border:0;background:none;padd
 <div class="row"><h2 id="actionTitle"></h2><button class="plain" type="button" id="dismiss">Закрыть</button></div>
 <label>Название (необязательно)<input id="dish" maxlength="48" autocomplete="off"></label>
 <label>Дата и время<input id="when" type="datetime-local" step="1" required></label>
-<div class="pair"><label>Копии<input type="number" id="count" min="1" max="10" value="1" required></label><label>Срок, часы<input type="number" id="hours" min="1" max="8760" placeholder="Не указан"></label></div>
+<div class="pair"><label>Копии<input type="number" id="batchCount" min="1" max="10" value="1" required></label><label>Срок, часы<input type="number" id="hours" min="1" max="8760" placeholder="Не указан"></label></div>
 <div id="sample"></div><button class="primary" id="submitBatch"></button>
 </form></dialog>
 <dialog id="help"><div class="row"><h2>Клавиши</h2><button onclick="this.closest('dialog').close()">Закрыть</button></div><p>1 / 2 — печать «Приготовлено» / «Вскрыто»<br>3 — перейти к вводу текста<br>В редакторе вне поля ввода: 1–5 — недавние этикетки<br>Q / W / E / R — размер шрифта<br>A / S — слева / по центру<br>Ctrl или ⌘ + Enter — печать своей этикетки<br>Esc — вернуться к быстрой печати или закрыть окно<br>Удержание кнопки темы — системная тема<br>?debug=1 — тест без печати</p></dialog>
@@ -394,7 +394,7 @@ function batchText(){
 }
 function updateBatch(){
  $('sample').textContent=batchText();
- $('submitBatch').textContent=t('Печатать')+' ×'+$('count').value+(debug?t(' · тест'):'');
+ $('submitBatch').textContent=t('Печатать')+' ×'+$('batchCount').value+(debug?t(' · тест'):'');
 }
 function optionsFor(b){
  if(b.disabled||details.open||submitting)return;
@@ -408,7 +408,7 @@ $('dismiss').onclick=()=>details.close();
 let submitting=false;
 $('batch').onsubmit=async e=>{
  e.preventDefault();if(!ready||submitting||!batchText())return;
- const n=Number($('count').value),payload={text:batchText(),settings:{label_size:'62',alignment:'center',font_size:50}};
+ const n=Number($('batchCount').value),payload={text:batchText(),settings:{label_size:'62',alignment:'center',font_size:50}};
  submitting=true;details.close();let sent=0;
  try{
    if(!debug)for(;sent<n;sent++)await api('text/print',payload);

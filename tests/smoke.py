@@ -13,6 +13,8 @@ def check_ui():
     html = Path('index.html').read_text()
     translations, _ = json.JSONDecoder().raw_decode(html.split('const translations = {en: ')[1])
     markup, script = html.split('<script>')
+    ids = re.findall(r' id="([^"]+)"', markup)
+    assert len(set(ids)) == len(ids), 'Duplicate element ID'
     strings = re.findall(r'>([^<>]+)<', markup.split('</style>')[-1])
     strings += re.findall(r'(?:aria-label|alt|placeholder|data-text)="([^"]+)"', markup)
     strings += re.findall(r"'([^'\n]*[а-яА-Я][^'\n]*)'", script.split('const language=')[1])

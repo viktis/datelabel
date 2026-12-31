@@ -47,7 +47,7 @@ with sync_playwright() as pw:
         expect(quick.locator('.pair')).to_have_attribute('data-series', '×2')
         page.locator('#dish').fill('Soup')
         page.locator('#hours').fill('24')
-        page.locator('#count').fill('3')
+        page.locator('#batchCount').fill('3')
         expect(page.locator('#sample')).to_contain_text('Soup')
         expect(page.locator('#sample')).to_contain_text('2027')
         expect(page.locator('#submitBatch')).to_contain_text('×3')
