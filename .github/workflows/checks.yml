@@ -27,8 +27,10 @@ jobs:
           pip install playwright==1.56.0
           playwright install --with-deps chromium
           docker run -d --name demo -p 127.0.0.1:8080:8080 datelabel:smoke
-          trap 'docker rm -f demo' EXIT
-          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/api/v1/settings >/dev/null
+          trap 'if [ "$?" -ne 0 ]; then docker logs demo; fi; docker rm -f demo' EXIT
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 1 \
+            --max-time 3 --retry-max-time 30 \
+            http://127.0.0.1:8080/api/v1/settings -o /dev/null
           python tests/screens.py
       - uses: actions/upload-artifact@v4
         if: runner.arch == 'X64'
