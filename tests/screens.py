@@ -32,12 +32,32 @@ with sync_playwright() as pw:
         assert settings.value.ok
         expect(page.locator('html')).to_have_attribute('lang', lang)
         expect(page.locator('#down')).to_be_in_viewport()
-        page.screenshot(path=out / f'{lang}-quick.png', animations='disabled')
+        warning = page.locator('#warning')
+        expect(warning).to_have_text('Test mode: printing disabled' if lang == 'en' else 'Тестовый режим: печать отключена')
+        expect(warning).to_be_visible()
+        page.screenshot(path=out / f'{lang}-quick.png', animations='disabled',
+                        style='#warning { display: none !important }')
+        expect(warning).to_be_visible()
         page.locator('#down').tap()
         page.locator('#text').fill(sample)
         page.locator('#text').blur()
         page.wait_for_function('document.querySelector("#image").naturalWidth > 0')
         expect(page.locator('#image')).to_be_in_viewport()
-        page.screenshot(path=out / f'{lang}-editor.png', animations='disabled')
+        suffix = ' · test' if lang == 'en' else ' · тест'
+        button = page.locator('#print')
+        expect(button).to_contain_text(suffix)
+        # Only the caption changes for the photo. Never change debug or the network guard.
+        button.evaluate('(button) => { button.lastChild.data = "" }')
+        try:
+            page.screenshot(path=out / f'{lang}-editor.png', animations='disabled',
+                            style='#warning { visibility: hidden !important }')
+        finally:
+            button.evaluate('(button, value) => { button.lastChild.data = value }', suffix)
+        expect(button).to_contain_text(suffix)
         page.close()
+    # Capture the repository card separately from the four mobile screens.
+    card = browser.new_page(viewport={'width': 1280, 'height': 640})
+    template = Path('docs/social-preview.html').read_text()
+    card.set_content(template.replace('<!-- logo -->', Path('datelabel.svg').read_text()))
+    card.screenshot(path='dist/social-preview.png')
     browser.close()

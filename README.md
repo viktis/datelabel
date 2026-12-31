@@ -3,6 +3,9 @@
 <p align="center"><strong>Cook it. Open it. Label it.</strong></p>
 
 <p align="center">
+  <a href="https://github.com/viktis/datelabel/actions/workflows/checks.yml"><img alt="Checks" src="https://github.com/viktis/datelabel/actions/workflows/checks.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/viktis/datelabel/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/viktis/datelabel?color=7967ad"></a>
+  <a href="https://github.com/viktis/datelabel/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/badge/license-CC_BY--NC--SA_4.0-514664"></a>
   <img alt="CI targets: Linux amd64 and arm64" src="https://img.shields.io/badge/CI_targets-linux%2Famd64_%C2%B7_linux%2Farm64-334155">
   <img alt="Print tested: QL-710W" src="https://img.shields.io/badge/print_tested-QL--710W-ffda55">
 </p>

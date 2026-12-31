@@ -11,7 +11,7 @@ PUBLIC = '''
 .env.example .dockerignore .gitignore Dockerfile compose.public.yaml
 app.py label.py index.html datelabel.svg LICENSE NOTICES.md
 README.md README.ru.md API.md OPERATIONS.md CHANGELOG.md CONTRIBUTING.md SECURITY.md
-docs/images/printer.jpg docs/images/prepared.jpg docs/images/opened.jpg
+docs/social-preview.html docs/images/printer.jpg docs/images/prepared.jpg docs/images/opened.jpg
 tests/check.sh tests/screens.py tests/smoke.py tests/release.py
 .github/workflows/checks.yml .github/pull_request_template.md
 .github/ISSUE_TEMPLATE/bug.md .github/ISSUE_TEMPLATE/feature.md

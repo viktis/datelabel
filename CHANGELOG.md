@@ -1,6 +1,6 @@
 # Changes / Изменения
 
-## 1.1.0 — Unreleased / Не опубликовано
+## 1.1.0 — 2026-12-31
 
 - PNG input to the standalone `brother_ql_create` CLI, followed by raster calibration and TCP delivery. Physical output verified on QL-710W. / PNG передаётся отдельной утилите `brother_ql_create`, затем выполняются калибровка растра и отправка по TCP. Печать проверена на QL-710W.
 - New SVG logo and browser icon. / Новый логотип SVG и значок вкладки.
