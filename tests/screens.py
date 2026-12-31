@@ -48,7 +48,11 @@ with sync_playwright() as pw:
         page.locator('#dish').fill('Soup')
         page.locator('#days button').last.tap()
         expect(page.locator('#when')).to_have_value('2026-12-29T03:49:12')
+        expect(page.locator('#days button').last).to_have_attribute('aria-pressed', 'true')
+        page.locator('#when').fill('2026-12-20T12:30:00')
+        expect(page.locator('#days [aria-pressed=true]')).to_have_count(0)
         page.locator('#days button').first.tap()
+        expect(page.locator('#days button').first).to_have_attribute('aria-pressed', 'true')
         page.locator('#terms button').nth(2).tap()
         expect(page.locator('#hours')).to_have_value('24')
         expect(page.locator('#minus')).to_be_disabled()
@@ -58,6 +62,11 @@ with sync_playwright() as pw:
         expect(page.locator('#sample')).to_contain_text('Soup')
         expect(page.locator('#sample')).to_contain_text('2027')
         expect(page.locator('#submitBatch')).to_contain_text('×3')
+        expect(page.locator('#sample')).not_to_have_attribute('aria-busy', 'true')
+        for end in (True, False):
+            page.locator('#batchBody').evaluate('(el, end) => el.scrollTop = end ? el.scrollHeight : 0', end)
+            for selector in ('#dismiss', '#submitBatch'):
+                expect(page.locator(selector)).to_be_in_viewport(ratio=1)
         page.locator('#submitBatch').tap()
         expect(page.locator('#details')).not_to_be_visible()
         page.locator('#down').tap()
