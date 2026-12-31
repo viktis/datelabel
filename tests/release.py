@@ -18,7 +18,33 @@ tests/check.sh tests/screens.py tests/smoke.py tests/release.py
 '''.split()
 
 
+SCREENS = [f'docs/images/{lang}-{view}.png' for lang in ('en', 'ru') for view in ('quick', 'editor')]
+
+
+def refresh():
+    for name in SCREENS:
+        data = (ROOT / 'dist/screens' / Path(name).name).read_bytes()
+        if not data.startswith(bytes.fromhex('89504e470d0a1a0a')):
+            raise SystemExit(f'Invalid screenshot: {name}')
+        (ROOT / name).write_bytes(data)
+    for lang, filename, quick, editor in [
+        ('en', 'README.md', 'One-tap printing', 'Custom label with preview'),
+        ('ru', 'README.ru.md', 'Печать в одно нажатие', 'Своя этикетка с предпросмотром'),
+    ]:
+        path = ROOT / filename
+        start, end = '<!-- mobile:start -->', '<!-- mobile:end -->'
+        before, rest = path.read_text().split(start)
+        _, after = rest.split(end)
+        block = f'''<p align="center">
+  <img src="docs/images/{lang}-quick.png" width="42%" alt="{quick}">
+  <img src="docs/images/{lang}-editor.png" width="42%" alt="{editor}">
+</p>'''
+        path.write_text(before + start + chr(10) + block + chr(10) + end + after)
+
+
 def check():
+    if any((ROOT / n).exists() for n in SCREENS):
+        PUBLIC.extend(SCREENS)
     files = {}
     for name in PUBLIC:
         path = ROOT / name
@@ -26,7 +52,9 @@ def check():
             raise SystemExit(f'Missing or linked file: {name}')
         files[name] = path.read_bytes()
         if name.endswith('.md'):
-            for link in re.findall(r'\]\(([^)]+)\)', files[name].decode()):
+            links = re.findall(r'\]\(([^)]+)\)', files[name].decode())
+            links += re.findall(r'<img [^>]*src="([^"]+)"', files[name].decode())
+            for link in links:
                 target = link.split('#')[0]
                 if not target or target.startswith(('https://', 'http://')):
                     continue
@@ -57,7 +85,10 @@ def archive(version, files):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--zip', action='store_true')
+    parser.add_argument('--screens', action='store_true')
     args = parser.parse_args()
+    if args.screens:
+        refresh()
     version, files = check()
     if args.zip:
         archive(version, files)

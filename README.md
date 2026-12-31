@@ -11,6 +11,9 @@
 
 Print a kitchen label from your phone with one tap. **Prepared** and **Opened** use your device's date and time. Swipe to the second screen for free text, a PNG preview and five recent custom labels. No cloud account, separate print server or CUPS required.
 
+<!-- mobile:start -->
+<!-- mobile:end -->
+
 ## From the printer to the fridge
 
 | Brother QL-710W | Prepared | Opened |

@@ -12,7 +12,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Validate public source package and documentation links
@@ -32,9 +32,36 @@ jobs:
             --max-time 3 --retry-max-time 30 \
             http://127.0.0.1:8080/api/v1/settings -o /dev/null
           python tests/screens.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: runner.arch == 'X64'
         with:
           name: mobile-screens
           path: dist/screens/*.png
           if-no-files-found: error
+
+  refresh-screens:
+    needs: smoke
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: mobile-screens
+          path: dist/screens
+      - name: Refresh both READMEs and commit changed screenshots
+        run: |
+          python3 tests/release.py --screens --zip
+          git add README.md README.ru.md docs/images/{en,ru}-{quick,editor}.png
+          if git diff --cached --quiet; then exit 0; fi
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]; then
+            echo 'A newer revision of main is already available; skipping.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'docs: refresh mobile screenshots'
+          git push origin HEAD:main

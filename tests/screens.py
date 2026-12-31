@@ -20,11 +20,12 @@ def guard(route):
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
-    for locale, sample in [('en-GB', 'Pumpkin soup\n31 Dec · 14:35'), ('ru-RU', 'Тыквенный суп\n31 декабря · 14:35')]:
+    for locale, sample in [('en-GB', 'Pumpkin soup\n31 Dec · 03:49'), ('ru-RU', 'Тыквенный суп\n31 декабря · 03:49')]:
         lang = locale[:2]
-        page = browser.new_page(locale=locale, viewport={'width': 390, 'height': 844},
+        page = browser.new_page(locale=locale, timezone_id='UTC', viewport={'width': 390, 'height': 844},
                                 has_touch=True, is_mobile=True, device_scale_factor=2,
                                 reduced_motion='reduce', color_scheme='light')
+        page.clock.set_fixed_time('2026-12-31T03:49:12Z')
         page.route('**/*', guard)
         with page.expect_response(base + '/api/v1/settings') as settings:
             page.goto(base + '/?debug=1')
